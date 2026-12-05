@@ -7,9 +7,15 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{498CC4E5-3C5
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "test", "test", "{E6AC6130-133B-4F32-9A98-FECCBBB24312}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestForge.Retry.Tests", "TestForge.Retry.Test\TestForge.Retry.Tests.csproj", "{A9DC63EB-7B4D-CB8A-347A-C8AA675373BF}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestForge.Retry.Tests", "TestForge.Retry.Tests\TestForge.Retry.Tests.csproj", "{A9DC63EB-7B4D-CB8A-347A-C8AA675373BF}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestForge.Retry", "TestForge.Retry\TestForge.Retry.csproj", "{7DB415C1-F3A1-68AC-B11E-EAD9AF75A274}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{CBFAA1C1-366B-4904-879C-23EE4BD09054}"
+	ProjectSection(SolutionItems) = preProject
+		.github\workflows\ci.yml = .github\workflows\ci.yml
+		.github\dependabot.yml = .github\dependabot.yml
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
