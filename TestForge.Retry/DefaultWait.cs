@@ -16,7 +16,9 @@ namespace TestForge.Retry
         private TimeSpan sleepInterval = DefaultPollingInterval;
         private string message = string.Empty;
 
-        private readonly List<Type> ignoredExceptions = [];
+        private readonly HashSet<Type> ignoredExceptions = [];
+
+        public bool TimedOut { get; private set; }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="DefaultWait&lt;T&gt;"/> class.
@@ -116,7 +118,10 @@ namespace TestForge.Retry
                 }
             }
 
-            this.ignoredExceptions.AddRange(exceptionTypes);
+            foreach (var exceptionType in exceptionTypes)
+            {
+                this.ignoredExceptions.Add(exceptionType);
+            }
         }
 
         /// <summary>
@@ -163,7 +168,8 @@ namespace TestForge.Retry
             var resultType = typeof(TResult);
             var nullableUnderlyingType = Nullable.GetUnderlyingType(resultType);
 
-            Exception lastException = null;
+            Exception? lastException = null;
+            this.TimedOut = false;
             var startTimestamp = this.clock.GetTimestamp();
             while (true)
             {
@@ -234,7 +240,8 @@ namespace TestForge.Retry
                 throw new ArgumentNullException(nameof(condition), "condition cannot be null");
             }
 
-            Exception lastException = null;
+            Exception? lastException = null;
+            this.TimedOut = false;
             var startTimestamp = this.clock.GetTimestamp();
             while (true)
             {
@@ -324,8 +331,9 @@ namespace TestForge.Retry
         /// <param name="lastException">The last exception thrown by the condition.</param>
         /// <remarks>This method may be overridden to throw an exception that is
         /// idiomatic for a particular test infrastructure.</remarks>
-        protected virtual void ThrowTimeoutException(string exceptionMessage, Exception lastException)
+        protected virtual void ThrowTimeoutException(string exceptionMessage, Exception? lastException)
         {
+            this.TimedOut = true;
             throw new TimeoutException(exceptionMessage, lastException);
         }
 

@@ -34,8 +34,8 @@ namespace TestForge.Retry.Tests
             try
             {
                 RetryPolicy.Create()
-                    .Timeout(TimeSpan.FromMilliseconds(100))
-                    .Throw<WithInnerCtorException>()
+                    .WithTimeout(TimeSpan.FromMilliseconds(100))
+                    .ThrowOnTimeout<WithInnerCtorException>()
                     .Execute<object>(() => null);
 
                 Assert.Fail("Expected WithInnerCtorException was not thrown.");
@@ -53,8 +53,8 @@ namespace TestForge.Retry.Tests
             try
             {
                 RetryPolicy.Create()
-                    .Timeout(TimeSpan.FromMilliseconds(100))
-                    .Throw<StringCtorException>()
+                    .WithTimeout(TimeSpan.FromMilliseconds(100))
+                    .ThrowOnTimeout<StringCtorException>()
                     .Execute<object>(() => null);
 
                 Assert.Fail("Expected StringCtorException was not thrown.");
@@ -72,8 +72,8 @@ namespace TestForge.Retry.Tests
             try
             {
                 RetryPolicy.Create()
-                    .Timeout(TimeSpan.FromMilliseconds(100))
-                    .Throw<ParameterlessException>()
+                    .WithTimeout(TimeSpan.FromMilliseconds(100))
+                    .ThrowOnTimeout<ParameterlessException>()
                     .Execute<object>(() => null);
 
                 Assert.Fail("Expected ParameterlessException was not thrown.");
@@ -91,8 +91,8 @@ namespace TestForge.Retry.Tests
             Assert.Throws<InvalidOperationException>(() =>
             {
                 RetryPolicy.Create()
-                    .Timeout(TimeSpan.FromMilliseconds(100))
-                    .Throw<PrivateCtorException>()
+                    .WithTimeout(TimeSpan.FromMilliseconds(100))
+                    .ThrowOnTimeout<PrivateCtorException>()
                     .Execute<object>(() => null);
             }, "Should throw InvalidOperationException when configured exception cannot be constructed.");
         }

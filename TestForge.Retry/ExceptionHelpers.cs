@@ -29,56 +29,77 @@ namespace TestForge.Retry
         /// Throws the configured exception type (preserving inner exception when possible)
         /// or rethrows a <see cref="TimeoutException"/> when the default is configured.
         /// </summary>
-        internal static void ThrowConfiguredOrDefault(Type configuredExceptionType, TimeoutException timeoutEx, string overrideMessage = null)
+        internal static void ThrowConfiguredOrDefault(Type configuredExceptionType, TimeoutException timeoutEx, string? overrideMessage = null)
         {
             var message = overrideMessage ?? timeoutEx.Message;
 
             if (configuredExceptionType != DefaultException)
             {
-                Exception created = null;
+                Exception created;
 
-                // Try (string, Exception)
-                try
-                {
-                    created = (Exception)Activator.CreateInstance(configuredExceptionType, message, timeoutEx);
-                }
-                catch (MissingMethodException) { }
-                catch (TargetInvocationException) { }
-                catch (ArgumentException) { }
-                catch (MemberAccessException) { }
+                var constructor = configuredExceptionType.GetConstructor(
+                    BindingFlags.Instance | BindingFlags.Public,
+                    binder: null,
+                    [typeof(string), typeof(Exception)],
+                    modifiers: null);
 
-                // Try (string)
-                if (created == null)
+                if (constructor != null)
                 {
                     try
                     {
-                        created = (Exception)Activator.CreateInstance(configuredExceptionType, message);
+                        created = (Exception)constructor.Invoke([message, timeoutEx]);
+                        throw created;
                     }
-                    catch (MissingMethodException) { }
-                    catch (TargetInvocationException) { }
-                    catch (ArgumentException) { }
-                    catch (MemberAccessException) { }
+                    catch (TargetInvocationException exception)
+                    {
+                        throw new InvalidOperationException(
+                            $"Failed to create exception of type {configuredExceptionType.FullName}",
+                            exception.InnerException ?? exception);
+                    }
                 }
 
-                // Try parameterless
-                if (created == null)
+                constructor = configuredExceptionType.GetConstructor(
+                    BindingFlags.Instance | BindingFlags.Public,
+                    binder: null,
+                    [typeof(string)],
+                    modifiers: null);
+
+                if (constructor != null)
                 {
                     try
                     {
-                        created = (Exception)Activator.CreateInstance(configuredExceptionType);
+                        created = (Exception)constructor.Invoke([message]);
+                        throw created;
                     }
-                    catch (MissingMethodException) { }
-                    catch (TargetInvocationException) { }
-                    catch (ArgumentException) { }
-                    catch (MemberAccessException) { }
+                    catch (TargetInvocationException exception)
+                    {
+                        throw new InvalidOperationException(
+                            $"Failed to create exception of type {configuredExceptionType.FullName}",
+                            exception.InnerException ?? exception);
+                    }
                 }
 
-                if (created != null)
+                constructor = configuredExceptionType.GetConstructor(
+                    BindingFlags.Instance | BindingFlags.Public,
+                    binder: null,
+                    Type.EmptyTypes,
+                    modifiers: null);
+
+                if (constructor != null)
                 {
-                    throw created;
+                    try
+                    {
+                        created = (Exception)constructor.Invoke([]);
+                        throw created;
+                    }
+                    catch (TargetInvocationException exception)
+                    {
+                        throw new InvalidOperationException(
+                            $"Failed to create exception of type {configuredExceptionType.FullName}",
+                            exception.InnerException ?? exception);
+                    }
                 }
 
-                // Couldn't construct configured exception -> fail loudly
                 throw new InvalidOperationException($"Failed to create exception of type {configuredExceptionType.FullName}", timeoutEx);
             }
             else

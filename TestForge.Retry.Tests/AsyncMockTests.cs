@@ -1,4 +1,4 @@
-﻿using Moq;
+using Moq;
 using NUnit.Framework;
 using System;
 using System.Threading.Tasks;
@@ -104,7 +104,7 @@ namespace TestForge.Retry.Tests
                 .ReturnsAsync("")
                 .ReturnsAsync("42");
 
-            var result = await RetryPolicy.Create().Timeout(System.TimeSpan.FromHours(1))
+            var result = await RetryPolicy.Create().WithTimeout(System.TimeSpan.FromHours(1))
                 .ExecuteAsync(async () =>
                 {
                     var r = await mockService.Object.GetFixMagicString();
@@ -168,7 +168,7 @@ namespace TestForge.Retry.Tests
                 .ReturnsAsync(response3);
 
             var result = await RetryPolicy.Create()
-                .Timeout(TimeSpan.FromHours(1))
+                .WithTimeout(TimeSpan.FromHours(1))
                 .ExecuteAsync(async () =>
                 {
                     var r = await mockService.Object.GetResponse();
@@ -197,7 +197,7 @@ namespace TestForge.Retry.Tests
                 .ReturnsAsync(true);
 
             var result = await RetryPolicy.Create()
-                .Timeout(TimeSpan.FromHours(1))
+                .WithTimeout(TimeSpan.FromHours(1))
                 .ExecuteAsync(async () =>
                 {
                     var r = await mockService.Object.IsFixAliveAsync();
@@ -229,7 +229,7 @@ namespace TestForge.Retry.Tests
                 .ReturnsAsync(true);
 
             var result = await RetryPolicy.Create()
-                .Timeout(TimeSpan.FromHours(1))
+                .WithTimeout(TimeSpan.FromHours(1))
                 .ExecuteAsync(async () =>
                 {
                     var r = await mockService.Object.IsAliveAsync();
@@ -260,8 +260,8 @@ namespace TestForge.Retry.Tests
                 .ReturnsAsync(true);
 
             var result = await RetryPolicy.Create()
-                .Timeout(TimeSpan.FromHours(1))
-                .IgnoreExceptionTypes(typeof(System.Net.WebException))
+                .WithTimeout(TimeSpan.FromHours(1))
+                .WithIgnoredExceptionTypes(typeof(System.Net.WebException))
                 .ExecuteAsync(async () =>
                 {
                     var r = await mockService.Object.IsAliveAsync();

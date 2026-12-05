@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -23,14 +23,6 @@ namespace TestForge.Retry
         }
 
         /// <summary>
-        /// Configure exception types that should be ignored while waiting.
-        /// </summary>
-        public RetryPolicy<TResult> IgnoreExceptionTypes(params Type[] exceptionTypes)
-        {
-            return WithIgnoredExceptionTypes(exceptionTypes);
-        }
-
-        /// <summary>
         /// Configures exception types that should be ignored while retrying.
         /// </summary>
         public RetryPolicy<TResult> WithIgnoredExceptionTypes(params Type[] exceptionTypes)
@@ -40,64 +32,29 @@ namespace TestForge.Retry
         }
 
         /// <summary>
-        /// Configure the retry policy to throw a specific exception type on timeout.
-        /// </summary>
-        public RetryPolicy<TResult> Throw<TException>() where TException : Exception
-        {
-            this.exceptionType = typeof(TException);
-            return this;
-        }
-
-        /// <summary>
-        /// Set the timeout for the wait.
-        /// </summary>
-        /// <summary>
         /// Configures the timeout for this policy.
         /// </summary>
-        public RetryPolicy<TResult> WithTimeout(TimeSpan timeout) => this.Timeout(timeout);
+        /// <param name="timeout">Maximum duration of the retry operation.</param>
+        /// <returns>The same policy instance for chaining.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="timeout"/> is negative.</exception>
+        public RetryPolicy<TResult> WithTimeout(TimeSpan timeout)
+        {
+            if (timeout < TimeSpan.Zero)
+            {
+                throw new ArgumentOutOfRangeException(nameof(timeout), "Timeout must be non-negative.");
+            }
+
+            this.wait.Timeout = timeout;
+            return this;
+        }
 
         /// <summary>
         /// Configures the interval between condition evaluations.
         /// </summary>
-        public RetryPolicy<TResult> WithPollingInterval(TimeSpan pollingInterval) => this.PollingInterval(pollingInterval);
-
-        /// <summary>
-        /// Configures the exception type thrown when the timeout expires.
-        /// </summary>
-        public RetryPolicy<TResult> ThrowOnTimeout<TException>() where TException : Exception
-        {
-            this.exceptionType = typeof(TException);
-            return this;
-        }
-
-        public RetryPolicy<TResult> Timeout(TimeSpan? timeout)
-        {
-            if (timeout.HasValue)
-            {
-                if (timeout.Value < TimeSpan.Zero)
-                {
-                    throw new ArgumentOutOfRangeException(nameof(timeout), "Timeout must be non-negative.");
-                }
-
-                this.wait.Timeout = timeout.Value;
-            }
-
-            return this;
-        }
-
-        /// <summary>
-        /// Set a custom message to include in timeout exceptions.
-        /// </summary>
-        public RetryPolicy<TResult> Message(string message)
-        {
-            this.wait.Message = message;
-            return this;
-        }
-
-        /// <summary>
-        /// Set the polling interval between condition evaluations.
-        /// </summary>
-        public RetryPolicy<TResult> PollingInterval(TimeSpan pollingInterval)
+        /// <param name="pollingInterval">Time to wait between retries.</param>
+        /// <returns>The same policy instance for chaining.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="pollingInterval"/> is negative.</exception>
+        public RetryPolicy<TResult> WithPollingInterval(TimeSpan pollingInterval)
         {
             if (pollingInterval < TimeSpan.Zero)
             {
@@ -109,10 +66,40 @@ namespace TestForge.Retry
         }
 
         /// <summary>
+        /// Configures the exception type thrown when the timeout expires.
+        /// </summary>
+        /// <typeparam name="TException">Exception type derived from <see cref="Exception"/>.</typeparam>
+        /// <returns>The same policy instance for chaining.</returns>
+        public RetryPolicy<TResult> ThrowOnTimeout<TException>() where TException : Exception
+        {
+            this.exceptionType = typeof(TException);
+            return this;
+        }
+
+        /// <summary>
+        /// Sets a message appended to timeout exception messages.
+        /// </summary>
+        /// <param name="message">Message appended to timeout exception messages.</param>
+        /// <returns>The same policy instance for chaining.</returns>
+        public RetryPolicy<TResult> Message(string message)
+        {
+            this.wait.Message = message;
+            return this;
+        }
+
+        /// <summary>
         /// Execute a synchronous condition that returns <typeparamref name="TResult"/>.
         /// Retries until a non-null result is returned or timeout elapses.
         /// </summary>
         public TResult Execute(Func<TResult> condition)
+        {
+            return Execute(condition, CancellationToken.None);
+        }
+
+        /// <summary>
+        /// Execute a synchronous condition with cancellation support.
+        /// </summary>
+        public TResult Execute(Func<TResult> condition, CancellationToken token)
         {
             ArgumentNullException.ThrowIfNull(condition);
 
@@ -120,7 +107,7 @@ namespace TestForge.Retry
 
             try
             {
-                return this.wait.Execute(Func);
+                return this.wait.Execute(Func, token);
             }
             catch (TimeoutException e)
             {
@@ -172,6 +159,14 @@ namespace TestForge.Retry
         /// </summary>
         public bool Success(Func<TResult> condition, Func<TResult, bool> success)
         {
+            return Success(condition, success, CancellationToken.None);
+        }
+
+        /// <summary>
+        /// Evaluate a generic condition with cancellation support.
+        /// </summary>
+        public bool Success(Func<TResult> condition, Func<TResult, bool> success, CancellationToken token)
+        {
             ArgumentNullException.ThrowIfNull(condition);
             ArgumentNullException.ThrowIfNull(success);
 
@@ -181,13 +176,22 @@ namespace TestForge.Retry
                 {
                     var result = condition();
                     return success(result);
-                });
+                }, token);
 
                 return true;
             }
-            catch (Exception ex) when (ExceptionHelpers.IsTimeoutOrConfiguredTimeoutException(ex, this.exceptionType))
+            catch (OperationCanceledException)
             {
-                return false;
+                throw;
+            }
+            catch (TimeoutException)
+            {
+                if (this.wait.TimedOut)
+                {
+                    return false;
+                }
+
+                throw;
             }
         }
     }

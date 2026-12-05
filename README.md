@@ -54,6 +54,17 @@ var result = RetryPolicy.For<MyResult>()
     .Execute(() => client.GetResult());
 ```
 
+### Use a success predicate with a typed result
+
+```csharp
+var result = RetryPolicy.For<int>()
+    .WithTimeout(TimeSpan.FromSeconds(8))
+    .WithPollingInterval(TimeSpan.FromMilliseconds(100))
+    .Success(
+        () => client.GetAttemptCount(),
+        count => count >= 3);
+```
+
 ### Use a custom timeout exception
 
 ```csharp
@@ -78,7 +89,7 @@ await RetryPolicy.Create()
 ## Timeout behavior
 
 - Timeout and polling intervals are configured through the fluent API.
-- Exceptions listed with `IgnoreExceptionTypes` are ignored during retries.
+- Exception types listed with `WithIgnoredExceptionTypes` are ignored during retries; repeated types are de-duplicated.
 - Exceptions not listed are propagated immediately.
 - When a custom timeout exception is configured, the original `TimeoutException` is preserved as the inner exception when the selected exception type supports `(string, Exception)` construction.
 

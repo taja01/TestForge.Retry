@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using System;
 using System.Threading.Tasks;
 
@@ -12,8 +12,8 @@ namespace TestForge.Retry.Tests
         {
             Assert.ThrowsAsync<TimeoutException>(async () =>
                 await RetryPolicy.Create()
-                    .Timeout(TimeSpan.FromMilliseconds(50))
-                    .PollingInterval(TimeSpan.FromMilliseconds(10))
+                    .WithTimeout(TimeSpan.FromMilliseconds(50))
+                    .WithPollingInterval(TimeSpan.FromMilliseconds(10))
                     .ExecuteAsync<object>(async () =>
                     {
                         await Task.Yield();

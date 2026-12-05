@@ -21,6 +21,8 @@ namespace TestForge.Retry
         /// </summary>
         string Message { get; set; }
 
+        bool TimedOut { get; }
+
         /// <summary>
         /// Configures this instance to ignore specific types of exceptions while waiting for a condition.
         /// Any exceptions not whitelisted will be allowed to propagate, terminating the wait.
