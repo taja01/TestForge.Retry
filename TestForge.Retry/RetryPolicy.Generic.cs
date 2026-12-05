@@ -32,11 +32,11 @@ namespace TestForge.Retry
         }
 
         /// <summary>
-        /// Set the timeout for the wait.
-        /// </summary>
-        /// <summary>
         /// Configures the timeout for this policy.
         /// </summary>
+        /// <param name="timeout">Maximum duration of the retry operation.</param>
+        /// <returns>The same policy instance for chaining.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="timeout"/> is negative.</exception>
         public RetryPolicy<TResult> WithTimeout(TimeSpan timeout)
         {
             if (timeout < TimeSpan.Zero)
@@ -51,6 +51,9 @@ namespace TestForge.Retry
         /// <summary>
         /// Configures the interval between condition evaluations.
         /// </summary>
+        /// <param name="pollingInterval">Time to wait between retries.</param>
+        /// <returns>The same policy instance for chaining.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="pollingInterval"/> is negative.</exception>
         public RetryPolicy<TResult> WithPollingInterval(TimeSpan pollingInterval)
         {
             if (pollingInterval < TimeSpan.Zero)
@@ -65,6 +68,8 @@ namespace TestForge.Retry
         /// <summary>
         /// Configures the exception type thrown when the timeout expires.
         /// </summary>
+        /// <typeparam name="TException">Exception type derived from <see cref="Exception"/>.</typeparam>
+        /// <returns>The same policy instance for chaining.</returns>
         public RetryPolicy<TResult> ThrowOnTimeout<TException>() where TException : Exception
         {
             this.exceptionType = typeof(TException);
@@ -72,8 +77,10 @@ namespace TestForge.Retry
         }
 
         /// <summary>
-        /// Set a custom message to include in timeout exceptions.
+        /// Sets a message appended to timeout exception messages.
         /// </summary>
+        /// <param name="message">Message appended to timeout exception messages.</param>
+        /// <returns>The same policy instance for chaining.</returns>
         public RetryPolicy<TResult> Message(string message)
         {
             this.wait.Message = message;

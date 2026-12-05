@@ -17,7 +17,7 @@ namespace TestForge.Retry
         /// <summary>
         /// Create a typed retry policy for <typeparamref name="TResult"/>.
         /// </summary>
-        public static RetryPolicy<TResult> For<TResult>() => new RetryPolicy<TResult>();
+        public static RetryPolicy<TResult> For<TResult>() => new();
 
         /// <summary>
         /// Initializes a new instance of <see cref="RetryPolicy"/> with a default timeout.
@@ -31,11 +31,14 @@ namespace TestForge.Retry
         /// <summary>
         /// Creates a new retry policy.
         /// </summary>
-        public static RetryPolicy Create() => new RetryPolicy();
+        public static RetryPolicy Create() => new();
 
         /// <summary>
         /// Configures the timeout for this policy.
         /// </summary>
+        /// <param name="timeout">Maximum duration of the retry operation.</param>
+        /// <returns>The same policy instance for chaining.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="timeout"/> is negative.</exception>
         public RetryPolicy WithTimeout(TimeSpan timeout)
         {
             if (timeout < TimeSpan.Zero)
@@ -50,6 +53,9 @@ namespace TestForge.Retry
         /// <summary>
         /// Configures the interval between condition evaluations.
         /// </summary>
+        /// <param name="pollingInterval">Time to wait between retries.</param>
+        /// <returns>The same policy instance for chaining.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="pollingInterval"/> is negative.</exception>
         public RetryPolicy WithPollingInterval(TimeSpan pollingInterval)
         {
             if (pollingInterval < TimeSpan.Zero)
@@ -64,6 +70,8 @@ namespace TestForge.Retry
         /// <summary>
         /// Configures the exception type thrown when the timeout expires.
         /// </summary>
+        /// <typeparam name="T">Exception type derived from <see cref="Exception"/>.</typeparam>
+        /// <returns>The same policy instance for chaining.</returns>
         public RetryPolicy ThrowOnTimeout<T>() where T : Exception
         {
             this.exceptionType = typeof(T);
@@ -73,12 +81,17 @@ namespace TestForge.Retry
         /// <summary>
         /// Configures exception types that should be ignored while retrying.
         /// </summary>
+        /// <param name="exceptionTypes">Exception types that allow retrying to continue.</param>
+        /// <returns>The same policy instance for chaining.</returns>
         public RetryPolicy WithIgnoredExceptionTypes(params Type[] exceptionTypes)
         {
             this.wait.IgnoreExceptionTypes(exceptionTypes);
             return this;
         }
 
+        /// <summary>
+        /// Sets a message appended to timeout exception messages.
+        /// </summary>
         /// <param name="message">Message appended to timeout exception messages.</param>
         /// <returns>The same <see cref="RetryPolicy"/> instance for chaining.</returns>
         public RetryPolicy Message(string message)
