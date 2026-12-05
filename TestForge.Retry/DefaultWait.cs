@@ -49,7 +49,15 @@ namespace TestForge.Retry
         public TimeSpan Timeout
         {
             get { return this.timeout; }
-            set { this.timeout = value; }
+            set
+            {
+                if (value < TimeSpan.Zero)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(value), "Timeout must be non-negative.");
+                }
+
+                this.timeout = value;
+            }
         }
 
         /// <summary>
@@ -58,7 +66,15 @@ namespace TestForge.Retry
         public TimeSpan PollingInterval
         {
             get { return this.sleepInterval; }
-            set { this.sleepInterval = value; }
+            set
+            {
+                if (value < TimeSpan.Zero)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(value), "Polling interval must be non-negative.");
+                }
+
+                this.sleepInterval = value;
+            }
         }
 
         /// <summary>
@@ -140,7 +156,12 @@ namespace TestForge.Retry
             }
 
             var resultType = typeof(TResult);
-            if ((resultType.IsValueType && resultType != typeof(bool)) || !typeof(object).IsAssignableFrom(resultType))
+            var nullableUnderlyingType = Nullable.GetUnderlyingType(resultType);
+            var supportsResult = !resultType.IsValueType
+                || resultType == typeof(bool)
+                || nullableUnderlyingType != null;
+
+            if (!supportsResult)
             {
                 throw new ArgumentException("Can only wait on an object or boolean response, tried to use type: " + resultType.ToString(), nameof(condition));
             }
@@ -154,10 +175,17 @@ namespace TestForge.Retry
                 try
                 {
                     var result = condition(this.input);
-                    if (resultType == typeof(bool))
+                    if (resultType == typeof(bool) || resultType == typeof(bool?))
                     {
                         var boolResult = result as bool?;
                         if (boolResult.HasValue && boolResult.Value)
+                        {
+                            return result;
+                        }
+                    }
+                    else if (nullableUnderlyingType != null)
+                    {
+                        if (result != null)
                         {
                             return result;
                         }
@@ -193,7 +221,7 @@ namespace TestForge.Retry
                     this.ThrowTimeoutException(timeoutMessage, lastException);
                 }
 
-                Thread.Sleep(this.sleepInterval);
+                token.WaitHandle.WaitOne(this.sleepInterval);
             }
         }
 

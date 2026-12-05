@@ -1,0 +1,77 @@
+using NUnit.Framework;
+using System;
+using System.Threading;
+
+namespace TestForge.Retry.Tests
+{
+    [TestFixture]
+    public class HighPriorityRegressionTests
+    {
+        [TestCase(-1)]
+        [TestCase(-500)]
+        public void Timeout_NegativeValue_ThrowsArgumentOutOfRangeException(int milliseconds)
+        {
+            var policy = RetryPolicy.Initialize();
+
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                policy.Timeout(TimeSpan.FromMilliseconds(milliseconds)));
+        }
+
+        [TestCase(-1)]
+        [TestCase(-500)]
+        public void PollingInterval_NegativeValue_ThrowsArgumentOutOfRangeException(int milliseconds)
+        {
+            var policy = RetryPolicy.Initialize();
+
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                policy.PollingInterval(TimeSpan.FromMilliseconds(milliseconds)));
+        }
+
+        [Test]
+        public void Execute_SyncWait_HonorsCancellationDuringPollingInterval()
+        {
+            using var cts = new CancellationTokenSource();
+            cts.CancelAfter(TimeSpan.FromMilliseconds(50));
+
+            var policy = RetryPolicy.Initialize()
+                .Timeout(TimeSpan.FromSeconds(5))
+                .PollingInterval(TimeSpan.FromSeconds(1));
+
+            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+
+            Assert.Throws<OperationCanceledException>(() =>
+                policy.Execute(() => false, cts.Token));
+
+            stopwatch.Stop();
+            Assert.That(stopwatch.Elapsed, Is.LessThan(TimeSpan.FromMilliseconds(500)));
+        }
+
+        [Test]
+        public void Execute_NullableBooleanResult_CanSucceed()
+        {
+            var attempts = 0;
+            var policy = RetryPolicy.For<bool?>()
+                .Timeout(TimeSpan.FromMilliseconds(500))
+                .PollingInterval(TimeSpan.FromMilliseconds(10));
+
+            bool? result = policy.Execute(() => ++attempts >= 3 ? true : null);
+
+            Assert.That(result, Is.True);
+            Assert.That(attempts, Is.GreaterThanOrEqualTo(3));
+        }
+
+        [Test]
+        public void Execute_NullableIntegerResult_CanSucceed()
+        {
+            var attempts = 0;
+            var policy = RetryPolicy.For<int?>()
+                .Timeout(TimeSpan.FromMilliseconds(500))
+                .PollingInterval(TimeSpan.FromMilliseconds(10));
+
+            int? result = policy.Execute(() => ++attempts >= 3 ? 42 : null);
+
+            Assert.That(result, Is.EqualTo(42));
+            Assert.That(attempts, Is.GreaterThanOrEqualTo(3));
+        }
+    }
+}

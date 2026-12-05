@@ -47,6 +47,11 @@ namespace TestForge.Retry
         {
             if (timeout.HasValue)
             {
+                if (timeout.Value < TimeSpan.Zero)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(timeout), "Timeout must be non-negative.");
+                }
+
                 this.wait.Timeout = timeout.Value;
             }
 
@@ -67,6 +72,11 @@ namespace TestForge.Retry
         /// </summary>
         public RetryPolicy<TResult> PollingInterval(TimeSpan pollingInterval)
         {
+            if (pollingInterval < TimeSpan.Zero)
+            {
+                throw new ArgumentOutOfRangeException(nameof(pollingInterval), "Polling interval must be non-negative.");
+            }
+
             this.wait.PollingInterval = pollingInterval;
             return this;
         }
