@@ -1,64 +1,99 @@
-# SimpleWait
+# TestForge.Retry
 
-Lightweight wait/retry utility for synchronous and asynchronous operations.
+A lightweight retry and polling library for synchronous and asynchronous operations.
 
-- Small, dependency-free library to repeatedly evaluate conditions until success, timeout or cancellation.
-- Supports sync and async conditions, ignored exception types, configurable timeout and polling interval, custom exception wrapping, and a typed generic API.
+TestForge.Retry repeatedly evaluates a condition until it succeeds, times out, or is cancelled. It includes configurable polling intervals, ignored exception types, custom timeout exceptions, cancellation support, and a strongly typed API.
 
-## Quick install
-- Package available via NuGet (package id: SimpleWait) — or add the project to your solution and reference `SimpleWait.Core`.
+## Installation
 
-## Key features
-- Evaluate boolean or object-returning conditions until success or timeout.
-- Async-first support with `ExecuteAsync`.
-- CancellationToken support for async waits.
-- Fluent configuration: timeout, polling interval, message, ignored exception types, and custom exception on timeout.
-- Strongly-typed API via `RetryPolicy.For<TResult>()`.
+```shell
+dotnet add package TestForge.Retry
+```
 
-## Usage examples
+```csharp
+using TestForge.Retry;
+```
 
-### Async (simple)
-            var petResponse = await RetryPolicy.Initialize()
-                .Timeout(TimeSpan.FromSeconds(10))
-                .IgnoreExceptionTypes(typeof(PetStore.ApiException))
-                .ExecuteAsync(async () => {
-                    var r = await _client.GetPetByIdAsync(pet.Id.Value).ConfigureAwait(false);
-                    return r ?? null;
-                });
+## Features
 
-### Synchronous boolean (Success)
-            bool ok = RetryPolicy.Initialize()
-                .Timeout(TimeSpan.FromSeconds(5))
-                .PollingInterval(TimeSpan.FromMilliseconds(200))
-                .Success(() => SomeCheck());
+- Poll synchronous boolean conditions.
+- Execute synchronous and asynchronous operations until they produce a successful result.
+- Configure timeout and polling interval.
+- Ignore selected exception types during retries.
+- Cancel asynchronous waits with `CancellationToken`.
+- Throw a custom exception type when the timeout expires.
+- Use strongly typed `RetryPolicy<TResult>` operations.
 
-### Typed API (generic)
-            var dto = RetryPolicy.For<MyDto>()
-                .Timeout(TimeSpan.FromSeconds(8))
-                .PollingInterval(TimeSpan.FromMilliseconds(100))
-                .Execute(() => client.GetDto(id));
+## Usage
 
-### Custom exception on timeout
-            var result = RetryPolicy.Initialize()
-                .Timeout(TimeSpan.FromSeconds(2))
-                .Throw<InvalidOperationException>()
-                .Execute(() => SomeNullableReturn());
+### Wait for an asynchronous result
 
-### Cancellation
-            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
-            await RetryPolicy.Initialize()
-                .PollingInterval(TimeSpan.FromMilliseconds(100))
-                .ExecuteAsync(async () => await SomeAsyncOp(), cts.Token);
+```csharp
+var pet = await RetryPolicy.Initialize()
+    .Timeout(TimeSpan.FromSeconds(10))
+    .IgnoreExceptionTypes(typeof(HttpRequestException))
+    .ExecuteAsync(async () =>
+        await client.GetPetAsync(petId));
+```
 
+### Wait for a synchronous condition
 
-## Notes
-- The library preserves the original TimeoutException as InnerException when wrapping into a configured custom exception (preferred constructor `(string, Exception)` is used when available).
-- Default timeout: 500ms polling, default overall timeout set in policy instances (can be overridden).
-- Unit tests cover sync/async behavior, cancellation and exception-constructor fallbacks.
+```csharp
+bool ready = RetryPolicy.Initialize()
+    .Timeout(TimeSpan.FromSeconds(5))
+    .PollingInterval(TimeSpan.FromMilliseconds(200))
+    .Success(() => SomeCheck());
+```
+
+### Use the strongly typed API
+
+```csharp
+var result = RetryPolicy.For<MyResult>()
+    .Timeout(TimeSpan.FromSeconds(8))
+    .PollingInterval(TimeSpan.FromMilliseconds(100))
+    .Execute(() => client.GetResult());
+```
+
+### Use a custom timeout exception
+
+```csharp
+var result = RetryPolicy.Initialize()
+    .Timeout(TimeSpan.FromSeconds(2))
+    .Throw<InvalidOperationException>()
+    .Execute(() => GetOptionalResult());
+```
+
+### Cancel an asynchronous wait
+
+```csharp
+using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+
+await RetryPolicy.Initialize()
+    .PollingInterval(TimeSpan.FromMilliseconds(100))
+    .ExecuteAsync(
+        async () => await SomeAsyncOperation(),
+        cancellation.Token);
+```
+
+## Timeout behavior
+
+- Timeout and polling intervals are configured through the fluent API.
+- Exceptions listed with `IgnoreExceptionTypes` are ignored during retries.
+- Exceptions not listed are propagated immediately.
+- When a custom timeout exception is configured, the original `TimeoutException` is preserved as the inner exception when the selected exception type supports `(string, Exception)` construction.
 
 ## Contributing
-- Open a PR on GitHub. Run unit tests with `dotnet test`.
-- Please keep changes small and include tests for behavioral changes.
+
+Contributions are welcome. Before opening a pull request:
+
+1. Make focused changes.
+2. Add or update tests for behavior changes.
+3. Run `dotnet test`.
 
 ## License
-See `LICENSE` in repository root.
+
+MIT. See [LICENSE](LICENSE).
+
+## Repository
+
+[https://github.com/taja01/TestForge.Retry](https://github.com/taja01/TestForge.Retry)
