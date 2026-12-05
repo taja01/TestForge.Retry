@@ -16,7 +16,7 @@ namespace TestForge.Retry
         private TimeSpan sleepInterval = DefaultPollingInterval;
         private string message = string.Empty;
 
-        private readonly List<Type> ignoredExceptions = [];
+        private readonly HashSet<Type> ignoredExceptions = [];
 
         public bool TimedOut { get; private set; }
 
@@ -118,7 +118,10 @@ namespace TestForge.Retry
                 }
             }
 
-            this.ignoredExceptions.AddRange(exceptionTypes);
+            foreach (var exceptionType in exceptionTypes)
+            {
+                this.ignoredExceptions.Add(exceptionType);
+            }
         }
 
         /// <summary>

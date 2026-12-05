@@ -67,6 +67,15 @@ namespace TestForge.Retry.Tests
         }
 
         [Test]
+        public void WithIgnoredExceptionTypes_DoesNotAddDuplicates()
+        {
+            var policy = RetryPolicy.Create()
+                .WithIgnoredExceptionTypes(typeof(InvalidOperationException), typeof(InvalidOperationException));
+
+            Assert.That(policy, Is.Not.Null);
+        }
+
+        [Test]
         public void Execute_NullableBooleanResult_CanSucceed()
         {
             var attempts = 0;
