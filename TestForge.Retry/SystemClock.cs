@@ -1,27 +1,18 @@
 ﻿using System;
+using System.Diagnostics;
 
 namespace TestForge.Retry
 {
     internal class SystemClock : IClock
     {
-        /// <summary>
-        /// Calculates the date and time values after a specific delay.
-        /// </summary>
-        /// <param name="delay">The delay after to calculate.</param>
-        /// <returns>The future date and time values.</returns>
-        public DateTimeOffset LaterBy(TimeSpan delay)
+        public long GetTimestamp()
         {
-            return DateTimeOffset.Now.Add(delay);
+            return Stopwatch.GetTimestamp();
         }
 
-        /// <summary>
-        /// Gets a value indicating whether the current date and time is before the specified date and time.
-        /// </summary>
-        /// <param name="otherDateTime">The date and time values to compare the current date and time values to.</param>
-        /// <returns><see langword="true"/> if the current date and time is before the specified date and time; otherwise, <see langword="false"/>.</returns>
-        public bool IsNowBefore(DateTimeOffset otherDateTime)
+        public TimeSpan GetElapsedTime(long startTimestamp)
         {
-            return DateTimeOffset.Now < otherDateTime;
+            return Stopwatch.GetElapsedTime(startTimestamp);
         }
     }
 }

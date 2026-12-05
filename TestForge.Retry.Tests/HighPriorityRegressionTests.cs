@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using System;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace TestForge.Retry.Tests
 {
@@ -58,6 +59,25 @@ namespace TestForge.Retry.Tests
 
             Assert.That(result, Is.True);
             Assert.That(attempts, Is.GreaterThanOrEqualTo(3));
+        }
+
+        [Test]
+        public async Task ExecuteAsync_LongRunningCondition_IsBoundedByTimeout()
+        {
+            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+
+            var ex = Assert.ThrowsAsync<TimeoutException>(async () =>
+                await RetryPolicy.Initialize()
+                    .Timeout(TimeSpan.FromMilliseconds(50))
+                    .ExecuteAsync(async () =>
+                    {
+                        await Task.Delay(TimeSpan.FromMilliseconds(500));
+                        return (object)null;
+                    }));
+
+            stopwatch.Stop();
+            Assert.That(ex, Is.Not.Null);
+            Assert.That(stopwatch.Elapsed, Is.LessThan(TimeSpan.FromMilliseconds(400)));
         }
 
         [Test]

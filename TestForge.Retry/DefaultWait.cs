@@ -167,7 +167,7 @@ namespace TestForge.Retry
             }
 
             Exception lastException = null;
-            var endTime = this.clock.LaterBy(this.timeout);
+            var startTimestamp = this.clock.GetTimestamp();
             while (true)
             {
                 token.ThrowIfCancellationRequested();
@@ -210,7 +210,7 @@ namespace TestForge.Retry
 
                 // Check the timeout after evaluating the function to ensure conditions
                 // with a zero timeout can succeed.
-                if (!this.clock.IsNowBefore(endTime))
+                if (this.clock.GetElapsedTime(startTimestamp) >= this.timeout)
                 {
                     string timeoutMessage = string.Format(CultureInfo.InvariantCulture, "Timed out after {0} seconds", this.timeout.TotalSeconds);
                     if (!string.IsNullOrEmpty(this.message))
@@ -238,7 +238,7 @@ namespace TestForge.Retry
             }
 
             Exception lastException = null;
-            var endTime = this.clock.LaterBy(this.timeout);
+            var startTimestamp = this.clock.GetTimestamp();
             while (true)
             {
                 token.ThrowIfCancellationRequested();
@@ -246,7 +246,14 @@ namespace TestForge.Retry
                 try
                 {
                     var task = condition() ?? throw new InvalidOperationException("Condition returned a null Task");
-                    var result = await task.ConfigureAwait(false);
+                    var elapsed = this.clock.GetElapsedTime(startTimestamp);
+                    var remaining = this.timeout - elapsed;
+                    if (remaining < TimeSpan.Zero)
+                    {
+                        remaining = TimeSpan.Zero;
+                    }
+
+                    var result = await task.WaitAsync(remaining, token).ConfigureAwait(false);
 
                     if (result != null)
                     {
@@ -266,6 +273,26 @@ namespace TestForge.Retry
                         }
                     }
                 }
+                catch (TimeoutException ex)
+                {
+                    if (this.clock.GetElapsedTime(startTimestamp) >= this.timeout)
+                    {
+                        string timeoutMessage = string.Format(CultureInfo.InvariantCulture, "Timed out after {0} seconds", this.timeout.TotalSeconds);
+                        if (!string.IsNullOrEmpty(this.message))
+                        {
+                            timeoutMessage += ": " + this.message;
+                        }
+
+                        this.ThrowTimeoutException(timeoutMessage, ex);
+                    }
+
+                    if (!this.IsIgnoredException(ex))
+                    {
+                        throw;
+                    }
+
+                    lastException = ex;
+                }
                 catch (Exception ex)
                 {
                     if (!this.IsIgnoredException(ex))
@@ -278,7 +305,7 @@ namespace TestForge.Retry
 
                 // Check the timeout after evaluating the function to ensure conditions
                 // with a zero timeout can succeed.
-                if (!this.clock.IsNowBefore(endTime))
+                if (this.clock.GetElapsedTime(startTimestamp) >= this.timeout)
                 {
                     string timeoutMessage = string.Format(CultureInfo.InvariantCulture, "Timed out after {0} seconds", this.timeout.TotalSeconds);
                     if (!string.IsNullOrEmpty(this.message))
