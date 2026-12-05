@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 
 namespace TestForge.Retry
 {
@@ -41,7 +42,10 @@ namespace TestForge.Retry
                 {
                     created = (Exception)Activator.CreateInstance(configuredExceptionType, message, timeoutEx);
                 }
-                catch { /* ignore and try other ctors */ }
+                catch (MissingMethodException) { }
+                catch (TargetInvocationException) { }
+                catch (ArgumentException) { }
+                catch (MemberAccessException) { }
 
                 // Try (string)
                 if (created == null)
@@ -50,7 +54,10 @@ namespace TestForge.Retry
                     {
                         created = (Exception)Activator.CreateInstance(configuredExceptionType, message);
                     }
-                    catch { }
+                    catch (MissingMethodException) { }
+                    catch (TargetInvocationException) { }
+                    catch (ArgumentException) { }
+                    catch (MemberAccessException) { }
                 }
 
                 // Try parameterless
@@ -60,7 +67,10 @@ namespace TestForge.Retry
                     {
                         created = (Exception)Activator.CreateInstance(configuredExceptionType);
                     }
-                    catch { }
+                    catch (MissingMethodException) { }
+                    catch (TargetInvocationException) { }
+                    catch (ArgumentException) { }
+                    catch (MemberAccessException) { }
                 }
 
                 if (created != null)

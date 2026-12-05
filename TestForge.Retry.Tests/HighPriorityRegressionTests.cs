@@ -81,6 +81,35 @@ namespace TestForge.Retry.Tests
         }
 
         [Test]
+        public void ModernAliases_ConfigureTheSamePolicy()
+        {
+            var policy = RetryPolicy.Create()
+                .WithTimeout(TimeSpan.FromMilliseconds(500))
+                .WithPollingInterval(TimeSpan.FromMilliseconds(10))
+                .ThrowOnTimeout<InvalidOperationException>();
+
+            Assert.That(policy, Is.Not.Null);
+        }
+
+        [Test]
+        public void Execute_NonNullableIntegerResult_CanSucceed()
+        {
+            var attempts = 0;
+            var policy = RetryPolicy.For<int>()
+                .Timeout(TimeSpan.FromMilliseconds(500))
+                .PollingInterval(TimeSpan.FromMilliseconds(10));
+
+            int result = policy.Execute(() =>
+            {
+                attempts++;
+                return 42;
+            });
+
+            Assert.That(result, Is.EqualTo(42));
+            Assert.That(attempts, Is.EqualTo(1));
+        }
+
+        [Test]
         public void Execute_NullableIntegerResult_CanSucceed()
         {
             var attempts = 0;

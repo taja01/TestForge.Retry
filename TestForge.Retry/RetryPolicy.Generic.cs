@@ -43,6 +43,21 @@ namespace TestForge.Retry
         /// <summary>
         /// Set the timeout for the wait.
         /// </summary>
+        /// <summary>
+        /// Configures the timeout for this policy.
+        /// </summary>
+        public RetryPolicy<TResult> WithTimeout(TimeSpan timeout) => this.Timeout(timeout);
+
+        /// <summary>
+        /// Configures the interval between condition evaluations.
+        /// </summary>
+        public RetryPolicy<TResult> WithPollingInterval(TimeSpan pollingInterval) => this.PollingInterval(pollingInterval);
+
+        /// <summary>
+        /// Configures the exception type thrown when the timeout expires.
+        /// </summary>
+        public RetryPolicy<TResult> ThrowOnTimeout<TException>() where TException : Exception => this.Throw<TException>();
+
         public RetryPolicy<TResult> Timeout(TimeSpan? timeout)
         {
             if (timeout.HasValue)

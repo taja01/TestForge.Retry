@@ -6,17 +6,19 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <Description>Lightweight wait/retry utility for synchronous and asynchronous operations.</Description>
+    <PackageId>TestForge.Retry</PackageId>
+    <Description>Lightweight retry and polling utilities for synchronous and asynchronous operations.</Description>
     <Authors>taja01</Authors>
-    <Company></Company>
-    <Product>SimpleWait</Product>
-    <RepositoryUrl>https://github.com/taja01/SimpleWait</RepositoryUrl>
-    <PackageTags>Wait Waiter</PackageTags>
+    <Company>TestForge</Company>
+    <Product>TestForge.Retry</Product>
+    <RepositoryUrl>https://github.com/taja01/TestForge.Retry</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>testforge;retry;polling;wait;timeout;async</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <AssemblyVersion>3.1.0.0</AssemblyVersion>
     <FileVersion>3.1.0.0</FileVersion>
     <Version>3.1.0</Version>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageLicenseFile>LICENSE</PackageLicenseFile>
   </PropertyGroup>
 
   <ItemGroup>

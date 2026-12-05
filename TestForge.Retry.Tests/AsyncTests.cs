@@ -1,35 +1,24 @@
 ﻿using NUnit.Framework;
-using RestSharp;
 using System;
+using System.Threading.Tasks;
 
 namespace TestForge.Retry.Tests
 {
     [TestFixture]
     public class AsyncTests
     {
-        private RestClient client;
-
-        [SetUp]
-        public void Setup()
-        {
-            client = new RestClient("https://petstore.swagger.io/v2");
-        }
-
         [Test]
         public void TimeoutTest()
         {
-            var request = new RestRequest("pet/0", Method.Get);
-
-            Assert.ThrowsAsync<TimeoutException>(async () => await RetryPolicy.Initialize().ExecuteAsync(async () =>
-            {
-                var response = await client.ExecuteAsync(request);
-
-                if (response.StatusCode != System.Net.HttpStatusCode.NotFound)
-                {
-                    return response;
-                }
-                else return null;
-            }));
+            Assert.ThrowsAsync<TimeoutException>(async () =>
+                await RetryPolicy.Initialize()
+                    .Timeout(TimeSpan.FromMilliseconds(50))
+                    .PollingInterval(TimeSpan.FromMilliseconds(10))
+                    .ExecuteAsync<object>(async () =>
+                    {
+                        await Task.Yield();
+                        return null;
+                    }));
         }
     }
 }

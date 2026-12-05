@@ -37,6 +37,26 @@ namespace TestForge.Retry
         }
 
         /// <summary>
+        /// Creates a new retry policy.
+        /// </summary>
+        public static RetryPolicy Create() => new RetryPolicy();
+
+        /// <summary>
+        /// Configures the timeout for this policy.
+        /// </summary>
+        public RetryPolicy WithTimeout(TimeSpan timeout) => this.Timeout(timeout);
+
+        /// <summary>
+        /// Configures the interval between condition evaluations.
+        /// </summary>
+        public RetryPolicy WithPollingInterval(TimeSpan pollingInterval) => this.PollingInterval(pollingInterval);
+
+        /// <summary>
+        /// Configures the exception type thrown when the timeout expires.
+        /// </summary>
+        public RetryPolicy ThrowOnTimeout<T>() where T : Exception => this.Throw<T>();
+
+        /// <summary>
         /// Configure exception types that should be ignored while waiting.
         /// </summary>
         /// <param name="exceptionTypes">Exception types to ignore during retries.</param>

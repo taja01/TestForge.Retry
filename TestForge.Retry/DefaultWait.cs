@@ -12,8 +12,8 @@ namespace TestForge.Retry
         private readonly T input;
         private readonly IClock clock;
 
-        private TimeSpan timeout = DefaultSleepTimeout;
-        private TimeSpan sleepInterval = DefaultSleepTimeout;
+        private TimeSpan timeout = DefaultTimeout;
+        private TimeSpan sleepInterval = DefaultPollingInterval;
         private string message = string.Empty;
 
         private readonly List<Type> ignoredExceptions = [];
@@ -86,7 +86,12 @@ namespace TestForge.Retry
             set { this.message = value; }
         }
 
-        private static TimeSpan DefaultSleepTimeout
+        private static TimeSpan DefaultTimeout
+        {
+            get { return TimeSpan.FromSeconds(5); }
+        }
+
+        private static TimeSpan DefaultPollingInterval
         {
             get { return TimeSpan.FromMilliseconds(500); }
         }
@@ -157,14 +162,6 @@ namespace TestForge.Retry
 
             var resultType = typeof(TResult);
             var nullableUnderlyingType = Nullable.GetUnderlyingType(resultType);
-            var supportsResult = !resultType.IsValueType
-                || resultType == typeof(bool)
-                || nullableUnderlyingType != null;
-
-            if (!supportsResult)
-            {
-                throw new ArgumentException("Can only wait on an object or boolean response, tried to use type: " + resultType.ToString(), nameof(condition));
-            }
 
             Exception lastException = null;
             var startTimestamp = this.clock.GetTimestamp();
