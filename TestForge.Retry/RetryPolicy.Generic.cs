@@ -185,9 +185,14 @@ namespace TestForge.Retry
 
                 return true;
             }
-            catch (Exception ex) when (ExceptionHelpers.IsTimeoutOrConfiguredTimeoutException(ex, this.exceptionType))
+            catch (TimeoutException)
             {
-                return false;
+                if (this.wait.TimedOut)
+                {
+                    return false;
+                }
+
+                throw;
             }
         }
     }

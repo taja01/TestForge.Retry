@@ -141,9 +141,14 @@ namespace TestForge.Retry
                 this.Execute(condition);
                 return true;
             }
-            catch (Exception ex) when (ExceptionHelpers.IsTimeoutOrConfiguredTimeoutException(ex, this.exceptionType))
+            catch (Exception ex)
             {
-                return false;
+                if (this.wait.TimedOut && ExceptionHelpers.IsTimeoutOrConfiguredTimeoutException(ex, this.exceptionType))
+                {
+                    return false;
+                }
+
+                throw;
             }
         }
 
@@ -165,9 +170,14 @@ namespace TestForge.Retry
             {
                 throw;
             }
-            catch (Exception ex) when (ExceptionHelpers.IsTimeoutOrConfiguredTimeoutException(ex, this.exceptionType))
+            catch (Exception ex)
             {
-                return false;
+                if (this.wait.TimedOut && ExceptionHelpers.IsTimeoutOrConfiguredTimeoutException(ex, this.exceptionType))
+                {
+                    return false;
+                }
+
+                throw;
             }
         }
 

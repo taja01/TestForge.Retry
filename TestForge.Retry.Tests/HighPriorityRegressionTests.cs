@@ -62,6 +62,30 @@ namespace TestForge.Retry.Tests
         }
 
         [Test]
+        public void Success_WithCustomTimeoutType_DoesNotSwallowMatchingConditionException()
+        {
+            var policy = RetryPolicy.Create()
+                .WithTimeout(TimeSpan.FromMilliseconds(500))
+                .ThrowOnTimeout<InvalidOperationException>();
+
+            Assert.Throws<InvalidOperationException>(() =>
+                policy.Success(() => throw new InvalidOperationException("Condition failed")));
+        }
+
+        [Test]
+        public void Success_Generic_DoesNotMaskMatchingConditionException()
+        {
+            var policy = RetryPolicy.For<int>()
+                .WithTimeout(TimeSpan.FromMilliseconds(500))
+                .ThrowOnTimeout<InvalidOperationException>();
+
+            Assert.Throws<InvalidOperationException>(() =>
+                policy.Success(
+                    () => throw new InvalidOperationException("Condition failed"),
+                    result => result > 0));
+        }
+
+        [Test]
         public async Task ExecuteAsync_LongRunningCondition_IsBoundedByTimeout()
         {
             var stopwatch = System.Diagnostics.Stopwatch.StartNew();

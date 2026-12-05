@@ -18,6 +18,8 @@ namespace TestForge.Retry
 
         private readonly List<Type> ignoredExceptions = [];
 
+        public bool TimedOut { get; private set; }
+
         /// <summary>
         /// Initializes a new instance of the <see cref="DefaultWait&lt;T&gt;"/> class.
         /// </summary>
@@ -164,6 +166,7 @@ namespace TestForge.Retry
             var nullableUnderlyingType = Nullable.GetUnderlyingType(resultType);
 
             Exception lastException = null;
+            this.TimedOut = false;
             var startTimestamp = this.clock.GetTimestamp();
             while (true)
             {
@@ -235,6 +238,7 @@ namespace TestForge.Retry
             }
 
             Exception lastException = null;
+            this.TimedOut = false;
             var startTimestamp = this.clock.GetTimestamp();
             while (true)
             {
@@ -326,6 +330,7 @@ namespace TestForge.Retry
         /// idiomatic for a particular test infrastructure.</remarks>
         protected virtual void ThrowTimeoutException(string exceptionMessage, Exception lastException)
         {
+            this.TimedOut = true;
             throw new TimeoutException(exceptionMessage, lastException);
         }
 
