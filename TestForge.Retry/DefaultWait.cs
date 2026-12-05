@@ -215,7 +215,7 @@ namespace TestForge.Retry
                         timeoutMessage += ": " + this.message;
                     }
 
-                    this.ThrowTimeoutException(timeoutMessage, lastException);
+                    ThrowTimeoutException(timeoutMessage, lastException);
                 }
 
                 token.WaitHandle.WaitOne(this.sleepInterval);
@@ -310,7 +310,7 @@ namespace TestForge.Retry
                         timeoutMessage += ": " + this.message;
                     }
 
-                    this.ThrowTimeoutException(timeoutMessage, lastException);
+                    ThrowTimeoutException(timeoutMessage, lastException);
                 }
 
                 await Task.Delay(this.sleepInterval, token).ConfigureAwait(false);

@@ -114,7 +114,7 @@ namespace TestForge.Retry
         /// </summary>
         public TResult Execute(Func<TResult> condition)
         {
-            if (condition == null) throw new ArgumentNullException(nameof(condition));
+            ArgumentNullException.ThrowIfNull(condition);
 
             TResult Func(bool _) => condition();
 
@@ -135,7 +135,7 @@ namespace TestForge.Retry
         /// </summary>
         public async Task<TResult> ExecuteAsync(Func<Task<TResult>> condition)
         {
-            if (condition == null) throw new ArgumentNullException(nameof(condition));
+            ArgumentNullException.ThrowIfNull(condition);
 
             try
             {
@@ -153,7 +153,7 @@ namespace TestForge.Retry
         /// </summary>
         public async Task<TResult> ExecuteAsync(Func<Task<TResult>> condition, CancellationToken token)
         {
-            if (condition == null) throw new ArgumentNullException(nameof(condition));
+            ArgumentNullException.ThrowIfNull(condition);
 
             try
             {
@@ -172,8 +172,8 @@ namespace TestForge.Retry
         /// </summary>
         public bool Success(Func<TResult> condition, Func<TResult, bool> success)
         {
-            if (condition == null) throw new ArgumentNullException(nameof(condition));
-            if (success == null) throw new ArgumentNullException(nameof(success));
+            ArgumentNullException.ThrowIfNull(condition);
+            ArgumentNullException.ThrowIfNull(success);
 
             try
             {
