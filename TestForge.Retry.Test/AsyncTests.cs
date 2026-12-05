@@ -1,9 +1,8 @@
 ﻿using NUnit.Framework;
 using RestSharp;
-using SimpleWait.Core;
 using System;
 
-namespace SimpleWait.CoreTest
+namespace TestForge.Retry.Tests
 {
     [TestFixture]
     public class AsyncTests

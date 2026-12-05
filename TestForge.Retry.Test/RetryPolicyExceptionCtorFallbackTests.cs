@@ -1,8 +1,7 @@
 using NUnit.Framework;
-using SimpleWait.Core;
 using System;
 
-namespace SimpleWait.CoreTest
+namespace TestForge.Retry.Tests
 {
     [TestFixture]
     public class RetryPolicyExceptionCtorFallbackTests

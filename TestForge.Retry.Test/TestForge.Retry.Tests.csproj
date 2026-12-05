@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\SimpleWait.Core\SimpleWait.Core.csproj" />
+    <ProjectReference Include="..\TestForge.Retry\TestForge.Retry.csproj" />
   </ItemGroup>
 
 </Project>

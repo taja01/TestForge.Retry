@@ -5,7 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace SimpleWait.Core
+namespace TestForge.Retry
 {
     internal class DefaultWait<T> : IWait<T>
     {

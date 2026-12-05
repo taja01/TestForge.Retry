@@ -2,7 +2,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace SimpleWait.Core
+namespace TestForge.Retry
 {
     internal interface IWait<T>
     {

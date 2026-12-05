@@ -1,6 +1,6 @@
 using System;
 
-namespace SimpleWait.Core
+namespace TestForge.Retry
 {
     /// <summary>
     /// Internal helpers for creating and detecting timeout-related exceptions

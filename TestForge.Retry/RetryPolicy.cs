@@ -2,7 +2,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace SimpleWait.Core
+namespace TestForge.Retry
 {
     /// <summary>
     /// Fluent helper that wraps a <see cref="DefaultWait{T}"/> to provide retry/wait policies

@@ -1,10 +1,9 @@
 using NUnit.Framework;
-using SimpleWait.Core;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace SimpleWait.CoreTest
+namespace TestForge.Retry.Tests
 {
     [TestFixture]
     public class RetryPolicyGenericTests

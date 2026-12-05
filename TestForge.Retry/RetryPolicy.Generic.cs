@@ -2,7 +2,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace SimpleWait.Core
+namespace TestForge.Retry
 {
     /// <summary>
     /// Typed fluent retry/wait helper for operations that return <typeparamref name="TResult"/>.

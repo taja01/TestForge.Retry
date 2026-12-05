@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace SimpleWait.Core
+namespace TestForge.Retry
 {
     internal class SystemClock : IClock
     {
