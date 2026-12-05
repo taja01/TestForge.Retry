@@ -86,13 +86,21 @@ namespace TestForge.Retry
         /// </summary>
         public TResult Execute(Func<TResult> condition)
         {
+            return Execute(condition, CancellationToken.None);
+        }
+
+        /// <summary>
+        /// Execute a synchronous condition with cancellation support.
+        /// </summary>
+        public TResult Execute(Func<TResult> condition, CancellationToken token)
+        {
             ArgumentNullException.ThrowIfNull(condition);
 
             TResult Func(bool _) => condition();
 
             try
             {
-                return this.wait.Execute(Func);
+                return this.wait.Execute(Func, token);
             }
             catch (TimeoutException e)
             {
@@ -144,6 +152,14 @@ namespace TestForge.Retry
         /// </summary>
         public bool Success(Func<TResult> condition, Func<TResult, bool> success)
         {
+            return Success(condition, success, CancellationToken.None);
+        }
+
+        /// <summary>
+        /// Evaluate a generic condition with cancellation support.
+        /// </summary>
+        public bool Success(Func<TResult> condition, Func<TResult, bool> success, CancellationToken token)
+        {
             ArgumentNullException.ThrowIfNull(condition);
             ArgumentNullException.ThrowIfNull(success);
 
@@ -153,9 +169,13 @@ namespace TestForge.Retry
                 {
                     var result = condition();
                     return success(result);
-                });
+                }, token);
 
                 return true;
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
             }
             catch (TimeoutException)
             {

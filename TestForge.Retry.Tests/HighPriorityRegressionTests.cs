@@ -86,6 +86,44 @@ namespace TestForge.Retry.Tests
         }
 
         [Test]
+        public void Execute_Generic_WithCancellationToken_StopsPolling()
+        {
+            using var cts = new CancellationTokenSource();
+            cts.CancelAfter(TimeSpan.FromMilliseconds(50));
+
+            var policy = RetryPolicy.For<int?>()
+                .WithTimeout(TimeSpan.FromSeconds(5))
+                .WithPollingInterval(TimeSpan.FromSeconds(1));
+
+            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+
+            Assert.Throws<OperationCanceledException>(() =>
+                policy.Execute(() => null, cts.Token));
+
+            stopwatch.Stop();
+            Assert.That(stopwatch.Elapsed, Is.LessThan(TimeSpan.FromMilliseconds(500)));
+        }
+
+        [Test]
+        public void Execute_Typed_WithCancellationToken_StopsPolling()
+        {
+            using var cts = new CancellationTokenSource();
+            cts.CancelAfter(TimeSpan.FromMilliseconds(50));
+
+            var policy = RetryPolicy.Create()
+                .WithTimeout(TimeSpan.FromSeconds(5))
+                .WithPollingInterval(TimeSpan.FromSeconds(1));
+
+            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+
+            Assert.Throws<OperationCanceledException>(() =>
+                policy.Execute<object>(() => null, cts.Token));
+
+            stopwatch.Stop();
+            Assert.That(stopwatch.Elapsed, Is.LessThan(TimeSpan.FromMilliseconds(500)));
+        }
+
+        [Test]
         public async Task ExecuteAsync_LongRunningCondition_IsBoundedByTimeout()
         {
             var stopwatch = System.Diagnostics.Stopwatch.StartNew();

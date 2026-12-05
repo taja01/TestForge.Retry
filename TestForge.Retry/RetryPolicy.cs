@@ -189,6 +189,18 @@ namespace TestForge.Retry
         /// <param name="message">Function to obtain a diagnostic message from the last result.</param>
         public void Execute<T>(Func<T> func, Func<T, bool> success, Func<T, string> message)
         {
+            Execute(func, success, message, CancellationToken.None);
+        }
+
+        /// <summary>
+        /// Execute a typed function with cancellation support.
+        /// </summary>
+        public void Execute<T>(Func<T> func, Func<T, bool> success, Func<T, string> message, CancellationToken token)
+        {
+            ArgumentNullException.ThrowIfNull(func);
+            ArgumentNullException.ThrowIfNull(success);
+            ArgumentNullException.ThrowIfNull(message);
+
             T t = default;
             try
             {
@@ -196,7 +208,7 @@ namespace TestForge.Retry
                 {
                     t = func();
                     return success(t);
-                });
+                }, token);
             }
             catch (TimeoutException e)
             {
@@ -213,10 +225,18 @@ namespace TestForge.Retry
         /// <returns>The successful result when condition returns non-null.</returns>
         public TResult Execute<TResult>(Func<TResult> condition)
         {
+            return Execute(condition, CancellationToken.None);
+        }
+
+        /// <summary>
+        /// Execute a typed synchronous condition with cancellation support.
+        /// </summary>
+        public TResult Execute<TResult>(Func<TResult> condition, CancellationToken token)
+        {
             TResult Func(bool b) => condition();
             try
             {
-                return this.wait.Execute(Func);
+                return this.wait.Execute(Func, token);
             }
             catch (TimeoutException e)
             {
