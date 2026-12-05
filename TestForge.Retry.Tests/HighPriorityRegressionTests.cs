@@ -12,7 +12,7 @@ namespace TestForge.Retry.Tests
         [TestCase(-500)]
         public void Timeout_NegativeValue_ThrowsArgumentOutOfRangeException(int milliseconds)
         {
-            var policy = RetryPolicy.Initialize();
+            var policy = RetryPolicy.Create();
 
             Assert.Throws<ArgumentOutOfRangeException>(() =>
                 policy.Timeout(TimeSpan.FromMilliseconds(milliseconds)));
@@ -22,7 +22,7 @@ namespace TestForge.Retry.Tests
         [TestCase(-500)]
         public void PollingInterval_NegativeValue_ThrowsArgumentOutOfRangeException(int milliseconds)
         {
-            var policy = RetryPolicy.Initialize();
+            var policy = RetryPolicy.Create();
 
             Assert.Throws<ArgumentOutOfRangeException>(() =>
                 policy.PollingInterval(TimeSpan.FromMilliseconds(milliseconds)));
@@ -34,7 +34,7 @@ namespace TestForge.Retry.Tests
             using var cts = new CancellationTokenSource();
             cts.CancelAfter(TimeSpan.FromMilliseconds(50));
 
-            var policy = RetryPolicy.Initialize()
+            var policy = RetryPolicy.Create()
                 .Timeout(TimeSpan.FromSeconds(5))
                 .PollingInterval(TimeSpan.FromSeconds(1));
 
@@ -67,7 +67,7 @@ namespace TestForge.Retry.Tests
             var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
             var ex = Assert.ThrowsAsync<TimeoutException>(async () =>
-                await RetryPolicy.Initialize()
+                await RetryPolicy.Create()
                     .Timeout(TimeSpan.FromMilliseconds(50))
                     .ExecuteAsync(async () =>
                     {

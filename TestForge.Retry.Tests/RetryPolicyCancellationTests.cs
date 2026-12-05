@@ -14,7 +14,7 @@ namespace TestForge.Retry.Tests
             var cts = new CancellationTokenSource();
             cts.Cancel(); // cancel before starting
 
-            var policy = RetryPolicy.Initialize()
+            var policy = RetryPolicy.Create()
                 .Timeout(TimeSpan.FromSeconds(5))
                 .PollingInterval(TimeSpan.FromMilliseconds(100));
 
@@ -34,7 +34,7 @@ namespace TestForge.Retry.Tests
         {
             using var cts = new CancellationTokenSource();
 
-            var policy = RetryPolicy.Initialize()
+            var policy = RetryPolicy.Create()
                 .Timeout(TimeSpan.FromSeconds(10))
                 .PollingInterval(TimeSpan.FromMilliseconds(100));
 

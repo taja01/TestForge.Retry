@@ -11,7 +11,7 @@ namespace TestForge.Retry.Tests
         public void TimeoutTest()
         {
             Assert.ThrowsAsync<TimeoutException>(async () =>
-                await RetryPolicy.Initialize()
+                await RetryPolicy.Create()
                     .Timeout(TimeSpan.FromMilliseconds(50))
                     .PollingInterval(TimeSpan.FromMilliseconds(10))
                     .ExecuteAsync<object>(async () =>

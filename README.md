@@ -29,9 +29,9 @@ using TestForge.Retry;
 ### Wait for an asynchronous result
 
 ```csharp
-var pet = await RetryPolicy.Initialize()
-    .Timeout(TimeSpan.FromSeconds(10))
-    .IgnoreExceptionTypes(typeof(HttpRequestException))
+var pet = await RetryPolicy.Create()
+    .WithTimeout(TimeSpan.FromSeconds(10))
+    .WithIgnoredExceptionTypes(typeof(HttpRequestException))
     .ExecuteAsync(async () =>
         await client.GetPetAsync(petId));
 ```
@@ -39,9 +39,9 @@ var pet = await RetryPolicy.Initialize()
 ### Wait for a synchronous condition
 
 ```csharp
-bool ready = RetryPolicy.Initialize()
-    .Timeout(TimeSpan.FromSeconds(5))
-    .PollingInterval(TimeSpan.FromMilliseconds(200))
+bool ready = RetryPolicy.Create()
+    .WithTimeout(TimeSpan.FromSeconds(5))
+    .WithPollingInterval(TimeSpan.FromMilliseconds(200))
     .Success(() => SomeCheck());
 ```
 
@@ -49,17 +49,17 @@ bool ready = RetryPolicy.Initialize()
 
 ```csharp
 var result = RetryPolicy.For<MyResult>()
-    .Timeout(TimeSpan.FromSeconds(8))
-    .PollingInterval(TimeSpan.FromMilliseconds(100))
+    .WithTimeout(TimeSpan.FromSeconds(8))
+    .WithPollingInterval(TimeSpan.FromMilliseconds(100))
     .Execute(() => client.GetResult());
 ```
 
 ### Use a custom timeout exception
 
 ```csharp
-var result = RetryPolicy.Initialize()
-    .Timeout(TimeSpan.FromSeconds(2))
-    .Throw<InvalidOperationException>()
+var result = RetryPolicy.Create()
+    .WithTimeout(TimeSpan.FromSeconds(2))
+    .ThrowOnTimeout<InvalidOperationException>()
     .Execute(() => GetOptionalResult());
 ```
 
@@ -68,8 +68,8 @@ var result = RetryPolicy.Initialize()
 ```csharp
 using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(3));
 
-await RetryPolicy.Initialize()
-    .PollingInterval(TimeSpan.FromMilliseconds(100))
+await RetryPolicy.Create()
+    .WithPollingInterval(TimeSpan.FromMilliseconds(100))
     .ExecuteAsync(
         async () => await SomeAsyncOperation(),
         cancellation.Token);

@@ -27,14 +27,6 @@ namespace TestForge.Retry
             this.wait = new DefaultWait<bool>(true) { Timeout = TimeSpan.FromSeconds(5) };
         }
 
-        /// <summary>
-        /// Creates a new <see cref="RetryPolicy"/> instance.
-        /// </summary>
-        /// <returns>A new <see cref="RetryPolicy"/>.</returns>
-        public static RetryPolicy Initialize()
-        {
-            return new RetryPolicy();
-        }
 
         /// <summary>
         /// Creates a new retry policy.
@@ -54,7 +46,11 @@ namespace TestForge.Retry
         /// <summary>
         /// Configures the exception type thrown when the timeout expires.
         /// </summary>
-        public RetryPolicy ThrowOnTimeout<T>() where T : Exception => this.Throw<T>();
+        public RetryPolicy ThrowOnTimeout<T>() where T : Exception
+        {
+            this.exceptionType = typeof(T);
+            return this;
+        }
 
         /// <summary>
         /// Configure exception types that should be ignored while waiting.
@@ -62,6 +58,14 @@ namespace TestForge.Retry
         /// <param name="exceptionTypes">Exception types to ignore during retries.</param>
         /// <returns>The same <see cref="RetryPolicy"/> instance for chaining.</returns>
         public RetryPolicy IgnoreExceptionTypes(params Type[] exceptionTypes)
+        {
+            return WithIgnoredExceptionTypes(exceptionTypes);
+        }
+
+        /// <summary>
+        /// Configures exception types that should be ignored while retrying.
+        /// </summary>
+        public RetryPolicy WithIgnoredExceptionTypes(params Type[] exceptionTypes)
         {
             this.wait.IgnoreExceptionTypes(exceptionTypes);
             return this;

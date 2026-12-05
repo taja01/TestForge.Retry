@@ -18,7 +18,7 @@ namespace TestForge.Retry.Tests
                 .ReturnsAsync(2)
                 .ReturnsAsync(4);
 
-            var result = await RetryPolicy.Initialize()
+            var result = await RetryPolicy.Create()
                 .ExecuteAsync(async () =>
                 {
                     var r = await mockService.Object.GetMagicNumberAsync();
@@ -47,7 +47,7 @@ namespace TestForge.Retry.Tests
                 .ReturnsAsync(2)
                 .ReturnsAsync(4);
 
-            var result = await RetryPolicy.Initialize()
+            var result = await RetryPolicy.Create()
                 .ExecuteAsync(async () =>
                 {
                     var r = await mockService.Object.GetFixMagicNumberAsync();
@@ -75,7 +75,7 @@ namespace TestForge.Retry.Tests
                 .ReturnsAsync((string)null)
                 .ReturnsAsync("42");
 
-            var result = await RetryPolicy.Initialize()
+            var result = await RetryPolicy.Create()
                 .ExecuteAsync(async () =>
                 {
                     var r = await mockService.Object.GetMagicString();
@@ -104,7 +104,7 @@ namespace TestForge.Retry.Tests
                 .ReturnsAsync("")
                 .ReturnsAsync("42");
 
-            var result = await RetryPolicy.Initialize().Timeout(System.TimeSpan.FromHours(1))
+            var result = await RetryPolicy.Create().Timeout(System.TimeSpan.FromHours(1))
                 .ExecuteAsync(async () =>
                 {
                     var r = await mockService.Object.GetFixMagicString();
@@ -133,7 +133,7 @@ namespace TestForge.Retry.Tests
                 .ReturnsAsync((Response)null)
                 .ReturnsAsync(s);
 
-            var result = await RetryPolicy.Initialize()
+            var result = await RetryPolicy.Create()
                 .ExecuteAsync(async () =>
                 {
                     var r = await mockService.Object.GetResponse();
@@ -167,7 +167,7 @@ namespace TestForge.Retry.Tests
                 .ReturnsAsync(response2)
                 .ReturnsAsync(response3);
 
-            var result = await RetryPolicy.Initialize()
+            var result = await RetryPolicy.Create()
                 .Timeout(TimeSpan.FromHours(1))
                 .ExecuteAsync(async () =>
                 {
@@ -196,7 +196,7 @@ namespace TestForge.Retry.Tests
                 .ReturnsAsync(false)
                 .ReturnsAsync(true);
 
-            var result = await RetryPolicy.Initialize()
+            var result = await RetryPolicy.Create()
                 .Timeout(TimeSpan.FromHours(1))
                 .ExecuteAsync(async () =>
                 {
@@ -228,7 +228,7 @@ namespace TestForge.Retry.Tests
                 .ReturnsAsync(false)
                 .ReturnsAsync(true);
 
-            var result = await RetryPolicy.Initialize()
+            var result = await RetryPolicy.Create()
                 .Timeout(TimeSpan.FromHours(1))
                 .ExecuteAsync(async () =>
                 {
@@ -259,7 +259,7 @@ namespace TestForge.Retry.Tests
                 .ThrowsAsync(new System.Net.WebException())
                 .ReturnsAsync(true);
 
-            var result = await RetryPolicy.Initialize()
+            var result = await RetryPolicy.Create()
                 .Timeout(TimeSpan.FromHours(1))
                 .IgnoreExceptionTypes(typeof(System.Net.WebException))
                 .ExecuteAsync(async () =>

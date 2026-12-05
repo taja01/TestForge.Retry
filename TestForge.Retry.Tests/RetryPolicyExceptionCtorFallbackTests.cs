@@ -33,7 +33,7 @@ namespace TestForge.Retry.Tests
         {
             try
             {
-                RetryPolicy.Initialize()
+                RetryPolicy.Create()
                     .Timeout(TimeSpan.FromMilliseconds(100))
                     .Throw<WithInnerCtorException>()
                     .Execute<object>(() => null);
@@ -52,7 +52,7 @@ namespace TestForge.Retry.Tests
         {
             try
             {
-                RetryPolicy.Initialize()
+                RetryPolicy.Create()
                     .Timeout(TimeSpan.FromMilliseconds(100))
                     .Throw<StringCtorException>()
                     .Execute<object>(() => null);
@@ -71,7 +71,7 @@ namespace TestForge.Retry.Tests
         {
             try
             {
-                RetryPolicy.Initialize()
+                RetryPolicy.Create()
                     .Timeout(TimeSpan.FromMilliseconds(100))
                     .Throw<ParameterlessException>()
                     .Execute<object>(() => null);
@@ -90,7 +90,7 @@ namespace TestForge.Retry.Tests
         {
             Assert.Throws<InvalidOperationException>(() =>
             {
-                RetryPolicy.Initialize()
+                RetryPolicy.Create()
                     .Timeout(TimeSpan.FromMilliseconds(100))
                     .Throw<PrivateCtorException>()
                     .Execute<object>(() => null);

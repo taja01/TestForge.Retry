@@ -17,7 +17,7 @@ namespace TestForge.Retry.Tests
         [Test]
         public void Success_WithCustomThrow_ReturnsFalse()
         {
-            var result = RetryPolicy.Initialize()
+            var result = RetryPolicy.Create()
                 .Timeout(TimeSpan.FromSeconds(1))
                 .Throw<TestTimeoutException>()
                 .Success(() => false);
@@ -30,7 +30,7 @@ namespace TestForge.Retry.Tests
         {
             try
             {
-                RetryPolicy.Initialize()
+                RetryPolicy.Create()
                     .Timeout(TimeSpan.FromSeconds(1))
                     .Throw<TestTimeoutException>()
                     .Execute<object>(() => null);
@@ -49,7 +49,7 @@ namespace TestForge.Retry.Tests
         {
             try
             {
-                await RetryPolicy.Initialize()
+                await RetryPolicy.Create()
                     .Timeout(TimeSpan.FromSeconds(1))
                     .Throw<TestTimeoutException>()
                     .ExecuteAsync<object>(async () =>

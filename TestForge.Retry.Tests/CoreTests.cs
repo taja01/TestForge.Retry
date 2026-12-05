@@ -13,7 +13,7 @@ namespace TestForge.Retry.Tests
         public void DefaultTimeout_ThrowsTimeoutException()
         {
             Assert.Throws<TimeoutException>(() =>
-                RetryPolicy.Initialize()
+                RetryPolicy.Create()
                     .Message("Default timeout test")
                     .Execute(() => false));
         }
@@ -26,7 +26,7 @@ namespace TestForge.Retry.Tests
             sw.Start();
 
             Assert.Throws<TimeoutException>(() =>
-                RetryPolicy.Initialize()
+                RetryPolicy.Create()
                     .Timeout(TimeSpan.FromSeconds(1))
                     .Message("Timeout test")
                     .Execute(() => false));
@@ -40,7 +40,7 @@ namespace TestForge.Retry.Tests
         [Test]
         public void ConfiguredException_IsThrown_OnTimeout()
         {
-            Assert.That(() => RetryPolicy.Initialize()
+            Assert.That(() => RetryPolicy.Create()
                                               .Timeout(TimeSpan.FromSeconds(1))
                                               .Throw<InvalidOperationException>()
                                               .Execute(() => NotWorkingClass.Work()),
@@ -50,7 +50,7 @@ namespace TestForge.Retry.Tests
         [Test]
         public void Success_ReturnsFalse_OnTimeout()
         {
-            var result = RetryPolicy.Initialize()
+            var result = RetryPolicy.Create()
                                    .Message("Success test")
                                    .Success(() => false);
 
@@ -63,7 +63,7 @@ namespace TestForge.Retry.Tests
             var index = 0;
             var arr = new[] { 1, 3, 5, 7, 9, 10 };
 
-            var result = RetryPolicy.Initialize()
+            var result = RetryPolicy.Create()
                 .Message("Success test")
                 .Success(() =>
                 {
@@ -84,7 +84,7 @@ namespace TestForge.Retry.Tests
         public void IgnoreExceptionTypes_AllowsRetry_OnIgnoredExceptions()
         {
             var attempts = 0;
-            var policy = RetryPolicy.Initialize()
+            var policy = RetryPolicy.Create()
                 .Timeout(TimeSpan.FromSeconds(1))
                 .IgnoreExceptionTypes(typeof(DivideByZeroException))
                 .PollingInterval(TimeSpan.FromMilliseconds(10));
@@ -111,7 +111,7 @@ namespace TestForge.Retry.Tests
         public void PollingInterval_AffectsAttempts_ButIsTolerant()
         {
             var counter = 0;
-            var policy = RetryPolicy.Initialize()
+            var policy = RetryPolicy.Create()
                 .Timeout(TimeSpan.FromMilliseconds(650))
                 .PollingInterval(TimeSpan.FromMilliseconds(200));
 
@@ -131,7 +131,7 @@ namespace TestForge.Retry.Tests
         [Test]
         public void Execute_Typed_ReturnsObjectInstance()
         {
-            var result = RetryPolicy.Initialize()
+            var result = RetryPolicy.Create()
                 .Execute(() => new WorkingClass());
 
             Assert.That(result, Is.Not.Null);
@@ -141,7 +141,7 @@ namespace TestForge.Retry.Tests
         [Test]
         public void Execute_Message_IsAppendedToTimeout()
         {
-            Assert.That(() => RetryPolicy.Initialize()
+            Assert.That(() => RetryPolicy.Create()
                                          .Timeout(TimeSpan.FromSeconds(1))
                                          .Throw<InvalidOperationException>()
                                          .Message("My message")
@@ -154,7 +154,7 @@ namespace TestForge.Retry.Tests
         {
             await Task.Yield(); // ensure async context
             Assert.ThrowsAsync<InvalidOperationException>(async () =>
-                await RetryPolicy.Initialize()
+                await RetryPolicy.Create()
                     .Timeout(TimeSpan.FromSeconds(1))
                     .Throw<InvalidOperationException>()
                     .ExecuteAsync(async () =>
@@ -167,7 +167,7 @@ namespace TestForge.Retry.Tests
         public async Task ExecuteAsync_HonorsCancellationToken()
         {
             using var cts = new CancellationTokenSource();
-            var policy = RetryPolicy.Initialize()
+            var policy = RetryPolicy.Create()
                                     .Timeout(TimeSpan.FromSeconds(5))
                                     .PollingInterval(TimeSpan.FromMilliseconds(20));
 
