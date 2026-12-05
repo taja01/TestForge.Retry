@@ -38,19 +38,12 @@ namespace TestForge.Retry.Tests
                 .WithTimeout(TimeSpan.FromSeconds(10))
                 .WithPollingInterval(TimeSpan.FromMilliseconds(100));
 
-            // Cancel after a short delay while the wait loop is running.
-            _ = Task.Run(async () =>
-            {
-                await Task.Delay(200).ConfigureAwait(false);
-                cts.Cancel();
-            });
-
             try
             {
                 await policy.ExecuteAsync<object>(async () =>
                 {
-                    // quick-returning condition so the loop continues and observes cancellation between iterations
                     await Task.Yield();
+                    cts.Cancel();
                     return null;
                 }, cts.Token);
 

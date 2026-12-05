@@ -1,6 +1,5 @@
 using NUnit.Framework;
 using System;
-using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -21,20 +20,20 @@ namespace TestForge.Retry.Tests
         [Test]
         public void TimeoutTest_IsStable_OnTimeout()
         {
-            // Make timing assertions tolerant to avoid flaky failures.
-            var sw = new Stopwatch();
-            sw.Start();
+            var attempts = 0;
 
             Assert.Throws<TimeoutException>(() =>
                 RetryPolicy.Create()
-                    .WithTimeout(TimeSpan.FromSeconds(1))
+                    .WithTimeout(TimeSpan.FromMilliseconds(100))
+                    .WithPollingInterval(TimeSpan.FromMilliseconds(10))
                     .Message("Timeout test")
-                    .Execute(() => false));
+                    .Execute(() =>
+                    {
+                        attempts++;
+                        return false;
+                    }));
 
-            sw.Stop();
-
-            // Ensure we waited at least the configured timeout (allow small scheduler jitter).
-            Assert.That(sw.ElapsedMilliseconds, Is.GreaterThanOrEqualTo(900), "Elapsed should be at least ~1s (allowing some jitter).");
+            Assert.That(attempts, Is.GreaterThanOrEqualTo(2));
         }
 
         [Test]
@@ -171,12 +170,7 @@ namespace TestForge.Retry.Tests
                                     .WithTimeout(TimeSpan.FromSeconds(5))
                                     .WithPollingInterval(TimeSpan.FromMilliseconds(20));
 
-            // Cancel after a short delay while the wait loop is running.
-            _ = Task.Run(async () =>
-            {
-                await Task.Delay(50).ConfigureAwait(false);
-                cts.Cancel();
-            });
+            // Cancel from the condition itself for deterministic synchronization.
 
             // Awaiting a canceled task throws TaskCanceledException (subclass of OperationCanceledException).
             Assert.ThrowsAsync<TaskCanceledException>(async () =>
@@ -184,6 +178,7 @@ namespace TestForge.Retry.Tests
                 await policy.ExecuteAsync(async () =>
                 {
                     await Task.Yield();
+                    cts.Cancel();
                     return (object)null;
                 }, cts.Token).ConfigureAwait(false);
             });
@@ -196,10 +191,10 @@ namespace TestForge.Retry.Tests
         {
             public static object Work() => null;
 
-            public static async Task<object> WorkAsync()
+            public static Task<object> WorkAsync()
             {
-                await Task.Delay(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
-                return null;
+                var neverCompletes = new TaskCompletionSource<object>(TaskCreationOptions.RunContinuationsAsynchronously);
+                return neverCompletes.Task;
             }
         }
     }

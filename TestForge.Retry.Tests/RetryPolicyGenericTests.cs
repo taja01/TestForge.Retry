@@ -94,12 +94,7 @@ namespace TestForge.Retry.Tests
                 .WithTimeout(TimeSpan.FromSeconds(5))
                 .WithPollingInterval(TimeSpan.FromMilliseconds(20));
 
-            // Cancel after a short delay while the wait loop is running.
-            _ = Task.Run(async () =>
-            {
-                await Task.Delay(50).ConfigureAwait(false);
-                cts.Cancel();
-            });
+            // Cancel from the condition itself for deterministic synchronization.
 
             // Awaiting a canceled task throws TaskCanceledException (subclass of OperationCanceledException).
             Assert.ThrowsAsync<TaskCanceledException>(async () =>
@@ -107,6 +102,7 @@ namespace TestForge.Retry.Tests
                 await policy.ExecuteAsync(async () =>
                 {
                     await Task.Yield();
+                    cts.Cancel();
                     return null;
                 }, cts.Token).ConfigureAwait(false);
             });

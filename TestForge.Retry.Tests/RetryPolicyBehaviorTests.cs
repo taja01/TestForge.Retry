@@ -54,7 +54,8 @@ namespace TestForge.Retry.Tests
                     .ThrowOnTimeout<TestTimeoutException>()
                     .ExecuteAsync<object>(async () =>
                     {
-                        await Task.Delay(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
+                        var neverCompletes = new TaskCompletionSource<object>(TaskCreationOptions.RunContinuationsAsynchronously);
+                        await neverCompletes.Task;
                         return null;
                     });
 

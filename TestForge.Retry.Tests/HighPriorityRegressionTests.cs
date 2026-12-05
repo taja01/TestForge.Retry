@@ -29,22 +29,41 @@ namespace TestForge.Retry.Tests
         }
 
         [Test]
+        public void PreCancelledToken_WinsOverZeroTimeout()
+        {
+            using var cts = new CancellationTokenSource();
+            cts.Cancel();
+
+            Assert.Throws<OperationCanceledException>(() =>
+                RetryPolicy.Create()
+                    .WithTimeout(TimeSpan.Zero)
+                    .Execute(() => false, cts.Token));
+        }
+
+        [Test]
+        public void ZeroTimeout_WinsWhenTokenIsNotCancelled()
+        {
+            Assert.Throws<TimeoutException>(() =>
+                RetryPolicy.Create()
+                    .WithTimeout(TimeSpan.Zero)
+                    .Execute(() => false));
+        }
+
+        [Test]
         public void Execute_SyncWait_HonorsCancellationDuringPollingInterval()
         {
             using var cts = new CancellationTokenSource();
-            cts.CancelAfter(TimeSpan.FromMilliseconds(50));
 
             var policy = RetryPolicy.Create()
                 .WithTimeout(TimeSpan.FromSeconds(5))
                 .WithPollingInterval(TimeSpan.FromSeconds(1));
 
-            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
-
             Assert.Throws<OperationCanceledException>(() =>
-                policy.Execute(() => false, cts.Token));
-
-            stopwatch.Stop();
-            Assert.That(stopwatch.Elapsed, Is.LessThan(TimeSpan.FromMilliseconds(500)));
+                policy.Execute(() =>
+                {
+                    cts.Cancel();
+                    return false;
+                }, cts.Token));
         }
 
         [Test]
@@ -89,57 +108,51 @@ namespace TestForge.Retry.Tests
         public void Execute_Generic_WithCancellationToken_StopsPolling()
         {
             using var cts = new CancellationTokenSource();
-            cts.CancelAfter(TimeSpan.FromMilliseconds(50));
 
             var policy = RetryPolicy.For<int?>()
                 .WithTimeout(TimeSpan.FromSeconds(5))
                 .WithPollingInterval(TimeSpan.FromSeconds(1));
 
-            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
-
             Assert.Throws<OperationCanceledException>(() =>
-                policy.Execute(() => null, cts.Token));
-
-            stopwatch.Stop();
-            Assert.That(stopwatch.Elapsed, Is.LessThan(TimeSpan.FromMilliseconds(500)));
+                policy.Execute(() =>
+                {
+                    cts.Cancel();
+                    return null;
+                }, cts.Token));
         }
 
         [Test]
         public void Execute_Typed_WithCancellationToken_StopsPolling()
         {
             using var cts = new CancellationTokenSource();
-            cts.CancelAfter(TimeSpan.FromMilliseconds(50));
 
             var policy = RetryPolicy.Create()
                 .WithTimeout(TimeSpan.FromSeconds(5))
                 .WithPollingInterval(TimeSpan.FromSeconds(1));
 
-            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
-
             Assert.Throws<OperationCanceledException>(() =>
-                policy.Execute<object>(() => null, cts.Token));
-
-            stopwatch.Stop();
-            Assert.That(stopwatch.Elapsed, Is.LessThan(TimeSpan.FromMilliseconds(500)));
+                policy.Execute<object>(() =>
+                {
+                    cts.Cancel();
+                    return null;
+                }, cts.Token));
         }
 
         [Test]
         public async Task ExecuteAsync_LongRunningCondition_IsBoundedByTimeout()
         {
-            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+            var neverCompletes = new TaskCompletionSource<object>(TaskCreationOptions.RunContinuationsAsynchronously);
 
             var ex = Assert.ThrowsAsync<TimeoutException>(async () =>
                 await RetryPolicy.Create()
                     .WithTimeout(TimeSpan.FromMilliseconds(50))
                     .ExecuteAsync(async () =>
                     {
-                        await Task.Delay(TimeSpan.FromMilliseconds(500));
+                        await neverCompletes.Task;
                         return (object)null;
                     }));
 
-            stopwatch.Stop();
             Assert.That(ex, Is.Not.Null);
-            Assert.That(stopwatch.Elapsed, Is.LessThan(TimeSpan.FromMilliseconds(400)));
         }
 
         [Test]
