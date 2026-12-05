@@ -29,7 +29,7 @@ namespace TestForge.Retry
         /// Throws the configured exception type (preserving inner exception when possible)
         /// or rethrows a <see cref="TimeoutException"/> when the default is configured.
         /// </summary>
-        internal static void ThrowConfiguredOrDefault(Type configuredExceptionType, TimeoutException timeoutEx, string overrideMessage = null)
+        internal static void ThrowConfiguredOrDefault(Type configuredExceptionType, TimeoutException timeoutEx, string? overrideMessage = null)
         {
             var message = overrideMessage ?? timeoutEx.Message;
 

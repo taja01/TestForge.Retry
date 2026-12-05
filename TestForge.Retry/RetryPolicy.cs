@@ -141,7 +141,7 @@ namespace TestForge.Retry
 
         /// <summary>
         /// Execute the boolean <paramref name="condition"/> until it returns true or timeout.
-        /// If a custom exception type was configured via <see cref="Throw{T}"/>, it will be thrown on timeout.
+        /// If a custom exception type was configured via <see cref="ThrowOnTimeout{T}"/>, it will be thrown on timeout.
         /// </summary>
         /// <param name="condition">Condition delegate.</param>
         public void Execute(Func<bool> condition)
@@ -201,7 +201,7 @@ namespace TestForge.Retry
             ArgumentNullException.ThrowIfNull(success);
             ArgumentNullException.ThrowIfNull(message);
 
-            T t = default;
+            T t = default!;
             try
             {
                 _ = this.wait.Execute(_ =>
