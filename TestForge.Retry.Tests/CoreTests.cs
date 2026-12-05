@@ -152,7 +152,7 @@ namespace TestForge.Retry.Tests
         public async Task ExecuteAsync_ThrowsConfiguredException_OnTimeout()
         {
             await Task.Yield(); // ensure async context
-            Assert.ThrowsAsync<InvalidOperationException>(async () =>
+            await Assert.ThrowsAsync<InvalidOperationException>(async () =>
                 await RetryPolicy.Create()
                     .WithTimeout(TimeSpan.FromSeconds(1))
                     .ThrowOnTimeout<InvalidOperationException>()
@@ -173,7 +173,7 @@ namespace TestForge.Retry.Tests
             // Cancel from the condition itself for deterministic synchronization.
 
             // Awaiting a canceled task throws TaskCanceledException (subclass of OperationCanceledException).
-            Assert.ThrowsAsync<TaskCanceledException>(async () =>
+            await Assert.ThrowsAsync<TaskCanceledException>(async () =>
             {
                 await policy.ExecuteAsync(async () =>
                 {
