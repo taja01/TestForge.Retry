@@ -15,7 +15,7 @@ namespace TestForge.Retry.Tests
             var policy = RetryPolicy.Create();
 
             Assert.Throws<ArgumentOutOfRangeException>(() =>
-                policy.Timeout(TimeSpan.FromMilliseconds(milliseconds)));
+                policy.WithTimeout(TimeSpan.FromMilliseconds(milliseconds)));
         }
 
         [TestCase(-1)]
@@ -25,7 +25,7 @@ namespace TestForge.Retry.Tests
             var policy = RetryPolicy.Create();
 
             Assert.Throws<ArgumentOutOfRangeException>(() =>
-                policy.PollingInterval(TimeSpan.FromMilliseconds(milliseconds)));
+                policy.WithPollingInterval(TimeSpan.FromMilliseconds(milliseconds)));
         }
 
         [Test]
@@ -35,8 +35,8 @@ namespace TestForge.Retry.Tests
             cts.CancelAfter(TimeSpan.FromMilliseconds(50));
 
             var policy = RetryPolicy.Create()
-                .Timeout(TimeSpan.FromSeconds(5))
-                .PollingInterval(TimeSpan.FromSeconds(1));
+                .WithTimeout(TimeSpan.FromSeconds(5))
+                .WithPollingInterval(TimeSpan.FromSeconds(1));
 
             var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
@@ -52,8 +52,8 @@ namespace TestForge.Retry.Tests
         {
             var attempts = 0;
             var policy = RetryPolicy.For<bool?>()
-                .Timeout(TimeSpan.FromMilliseconds(500))
-                .PollingInterval(TimeSpan.FromMilliseconds(10));
+                .WithTimeout(TimeSpan.FromMilliseconds(500))
+                .WithPollingInterval(TimeSpan.FromMilliseconds(10));
 
             bool? result = policy.Execute(() => ++attempts >= 3 ? true : null);
 
@@ -92,7 +92,7 @@ namespace TestForge.Retry.Tests
 
             var ex = Assert.ThrowsAsync<TimeoutException>(async () =>
                 await RetryPolicy.Create()
-                    .Timeout(TimeSpan.FromMilliseconds(50))
+                    .WithTimeout(TimeSpan.FromMilliseconds(50))
                     .ExecuteAsync(async () =>
                     {
                         await Task.Delay(TimeSpan.FromMilliseconds(500));
@@ -120,8 +120,8 @@ namespace TestForge.Retry.Tests
         {
             var attempts = 0;
             var policy = RetryPolicy.For<int>()
-                .Timeout(TimeSpan.FromMilliseconds(500))
-                .PollingInterval(TimeSpan.FromMilliseconds(10));
+                .WithTimeout(TimeSpan.FromMilliseconds(500))
+                .WithPollingInterval(TimeSpan.FromMilliseconds(10));
 
             int result = policy.Execute(() =>
             {
@@ -138,8 +138,8 @@ namespace TestForge.Retry.Tests
         {
             var attempts = 0;
             var policy = RetryPolicy.For<int?>()
-                .Timeout(TimeSpan.FromMilliseconds(500))
-                .PollingInterval(TimeSpan.FromMilliseconds(10));
+                .WithTimeout(TimeSpan.FromMilliseconds(500))
+                .WithPollingInterval(TimeSpan.FromMilliseconds(10));
 
             int? result = policy.Execute(() => ++attempts >= 3 ? 42 : null);
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -36,12 +36,30 @@ namespace TestForge.Retry
         /// <summary>
         /// Configures the timeout for this policy.
         /// </summary>
-        public RetryPolicy WithTimeout(TimeSpan timeout) => this.Timeout(timeout);
+        public RetryPolicy WithTimeout(TimeSpan timeout)
+        {
+            if (timeout < TimeSpan.Zero)
+            {
+                throw new ArgumentOutOfRangeException(nameof(timeout), "Timeout must be non-negative.");
+            }
+
+            this.wait.Timeout = timeout;
+            return this;
+        }
 
         /// <summary>
         /// Configures the interval between condition evaluations.
         /// </summary>
-        public RetryPolicy WithPollingInterval(TimeSpan pollingInterval) => this.PollingInterval(pollingInterval);
+        public RetryPolicy WithPollingInterval(TimeSpan pollingInterval)
+        {
+            if (pollingInterval < TimeSpan.Zero)
+            {
+                throw new ArgumentOutOfRangeException(nameof(pollingInterval), "Polling interval must be non-negative.");
+            }
+
+            this.wait.PollingInterval = pollingInterval;
+            return this;
+        }
 
         /// <summary>
         /// Configures the exception type thrown when the timeout expires.
@@ -53,16 +71,6 @@ namespace TestForge.Retry
         }
 
         /// <summary>
-        /// Configure exception types that should be ignored while waiting.
-        /// </summary>
-        /// <param name="exceptionTypes">Exception types to ignore during retries.</param>
-        /// <returns>The same <see cref="RetryPolicy"/> instance for chaining.</returns>
-        public RetryPolicy IgnoreExceptionTypes(params Type[] exceptionTypes)
-        {
-            return WithIgnoredExceptionTypes(exceptionTypes);
-        }
-
-        /// <summary>
         /// Configures exception types that should be ignored while retrying.
         /// </summary>
         public RetryPolicy WithIgnoredExceptionTypes(params Type[] exceptionTypes)
@@ -71,61 +79,11 @@ namespace TestForge.Retry
             return this;
         }
 
-        /// <summary>
-        /// Configure the retry policy to throw a specific exception type on timeout.
-        /// </summary>
-        /// <typeparam name="T">Type of <see cref="Exception"/> to throw on timeout.</typeparam>
-        /// <returns>The same <see cref="RetryPolicy"/> instance for chaining.</returns>
-        public RetryPolicy Throw<T>() where T : Exception
-        {
-            this.exceptionType = typeof(T);
-            return this;
-        }
-
-        /// <summary>
-        /// Set the timeout for the wait.
-        /// </summary>
-        /// <param name="timeout">The timeout to apply. If null, current value is unchanged.</param>
-        /// <returns>The same <see cref="RetryPolicy"/> instance for chaining.</returns>
-        public RetryPolicy Timeout(TimeSpan? timeout)
-        {
-            if (timeout.HasValue)
-            {
-                if (timeout.Value < TimeSpan.Zero)
-                {
-                    throw new ArgumentOutOfRangeException(nameof(timeout), "Timeout must be non-negative.");
-                }
-
-                this.wait.Timeout = timeout.Value;
-            }
-
-            return this;
-        }
-
-        /// <summary>
-        /// Set a custom message to include in timeout exceptions.
-        /// </summary>
         /// <param name="message">Message appended to timeout exception messages.</param>
         /// <returns>The same <see cref="RetryPolicy"/> instance for chaining.</returns>
         public RetryPolicy Message(string message)
         {
             this.wait.Message = message;
-            return this;
-        }
-
-        /// <summary>
-        /// Set the polling interval between condition evaluations.
-        /// </summary>
-        /// <param name="pollingInterval">Polling interval.</param>
-        /// <returns>The same <see cref="RetryPolicy"/> instance for chaining.</returns>
-        public RetryPolicy PollingInterval(TimeSpan pollingInterval)
-        {
-            if (pollingInterval < TimeSpan.Zero)
-            {
-                throw new ArgumentOutOfRangeException(nameof(pollingInterval), "Polling interval must be non-negative.");
-            }
-
-            this.wait.PollingInterval = pollingInterval;
             return this;
         }
 

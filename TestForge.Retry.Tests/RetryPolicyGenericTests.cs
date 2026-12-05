@@ -21,8 +21,8 @@ namespace TestForge.Retry.Tests
         {
             var attempts = 0;
             var policy = RetryPolicy.For<string>()
-                .Timeout(TimeSpan.FromMilliseconds(500))
-                .PollingInterval(TimeSpan.FromMilliseconds(10));
+                .WithTimeout(TimeSpan.FromMilliseconds(500))
+                .WithPollingInterval(TimeSpan.FromMilliseconds(10));
 
             string result = policy.Execute(() =>
             {
@@ -39,8 +39,8 @@ namespace TestForge.Retry.Tests
         {
             var attempts = 0;
             var policy = RetryPolicy.For<string>()
-                .Timeout(TimeSpan.FromMilliseconds(1000))
-                .PollingInterval(TimeSpan.FromMilliseconds(10));
+                .WithTimeout(TimeSpan.FromMilliseconds(1000))
+                .WithPollingInterval(TimeSpan.FromMilliseconds(10));
 
             var result = await policy.ExecuteAsync(async () =>
             {
@@ -58,8 +58,8 @@ namespace TestForge.Retry.Tests
         {
             var value = 0;
             var policy = RetryPolicy.For<int>()
-                .Timeout(TimeSpan.FromMilliseconds(500))
-                .PollingInterval(TimeSpan.FromMilliseconds(10));
+                .WithTimeout(TimeSpan.FromMilliseconds(500))
+                .WithPollingInterval(TimeSpan.FromMilliseconds(10));
 
             bool ok = policy.Success(
                 condition: () => { value++; return value; },
@@ -73,9 +73,9 @@ namespace TestForge.Retry.Tests
         public void Execute_Generic_WithConfiguredThrow_PreservesInnerException()
         {
             var policy = RetryPolicy.For<object>()
-                .Timeout(TimeSpan.FromMilliseconds(50))
-                .PollingInterval(TimeSpan.FromMilliseconds(10))
-                .Throw<TestTimeoutException>();
+                .WithTimeout(TimeSpan.FromMilliseconds(50))
+                .WithPollingInterval(TimeSpan.FromMilliseconds(10))
+                .ThrowOnTimeout<TestTimeoutException>();
 
             var ex = Assert.Throws<TestTimeoutException>(() =>
             {
@@ -91,8 +91,8 @@ namespace TestForge.Retry.Tests
         {
             using var cts = new CancellationTokenSource();
             var policy = RetryPolicy.For<object>()
-                .Timeout(TimeSpan.FromSeconds(5))
-                .PollingInterval(TimeSpan.FromMilliseconds(20));
+                .WithTimeout(TimeSpan.FromSeconds(5))
+                .WithPollingInterval(TimeSpan.FromMilliseconds(20));
 
             // Cancel after a short delay while the wait loop is running.
             _ = Task.Run(async () =>

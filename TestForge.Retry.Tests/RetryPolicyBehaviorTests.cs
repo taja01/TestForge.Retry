@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using System;
 using System.Threading.Tasks;
 
@@ -18,8 +18,8 @@ namespace TestForge.Retry.Tests
         public void Success_WithCustomThrow_ReturnsFalse()
         {
             var result = RetryPolicy.Create()
-                .Timeout(TimeSpan.FromSeconds(1))
-                .Throw<TestTimeoutException>()
+                .WithTimeout(TimeSpan.FromSeconds(1))
+                .ThrowOnTimeout<TestTimeoutException>()
                 .Success(() => false);
 
             Assert.That(result, Is.False);
@@ -31,8 +31,8 @@ namespace TestForge.Retry.Tests
             try
             {
                 RetryPolicy.Create()
-                    .Timeout(TimeSpan.FromSeconds(1))
-                    .Throw<TestTimeoutException>()
+                    .WithTimeout(TimeSpan.FromSeconds(1))
+                    .ThrowOnTimeout<TestTimeoutException>()
                     .Execute<object>(() => null);
 
                 Assert.Fail("Expected TestTimeoutException was not thrown.");
@@ -50,8 +50,8 @@ namespace TestForge.Retry.Tests
             try
             {
                 await RetryPolicy.Create()
-                    .Timeout(TimeSpan.FromSeconds(1))
-                    .Throw<TestTimeoutException>()
+                    .WithTimeout(TimeSpan.FromSeconds(1))
+                    .ThrowOnTimeout<TestTimeoutException>()
                     .ExecuteAsync<object>(async () =>
                     {
                         await Task.Delay(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
